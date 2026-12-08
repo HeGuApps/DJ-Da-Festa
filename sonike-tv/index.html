@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoniKÊ</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#070b24;--card:#121a47;--line:#2b3a86;--txt:#fff;--mut:#c9d4ff;--gold:#ffc21a;--blue:#4696ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,sans-serif;padding-bottom:32px}
+[hidden]{display:none!important}
+header{padding:16px 16px 8px;display:flex;align-items:center;gap:12px;max-width:560px;margin:auto}
+h1{font-size:28px;font-weight:900;font-style:italic;margin:0;color:var(--blue)}h1 b{color:var(--gold)}
+.hit{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.hit img{width:96px;height:54px;object-fit:cover;border-radius:6px;background:var(--card)}.hit span{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.mine{background:var(--gold);color:#1b1400;border-radius:14px;padding:14px;margin-top:8px;font-weight:700}
+.meter{height:14px;background:#0c1233;border-radius:7px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:var(--gold)}
+header input{flex:1;min-width:0}
+main{padding:0 16px;max-width:560px;margin:auto}
+h2{font-size:18px;margin:0 0 8px;overflow-wrap:anywhere}
+input,textarea{width:100%;background:#0c1233;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-size:14px}
+button,.btn{font:inherit;font-weight:700;color:var(--txt);background:#24337e;border:0;border-radius:10px;padding:12px 14px;min-height:46px;text-decoration:none;text-align:center}
+button:disabled{opacity:.45}.pri{background:var(--gold);color:#1b1400}.wide{display:block;width:100%;margin-top:12px}
+nav{display:grid;grid-template-columns:repeat(4,auto);gap:4px;margin:12px 0 16px}nav button{background:none;padding:12px 4px;border-bottom:3px solid transparent;border-radius:0;color:var(--mut)}nav button.on{color:var(--txt);border-color:var(--gold)}
+.now{background:var(--card);border-radius:14px;padding:14px;margin-top:8px}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}.mut{color:var(--mut);font-size:14px}
+.item{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}.item>div{flex:1;min-width:0;overflow-wrap:anywhere}.item button{padding:8px 12px;font-size:14px}
+.src{display:grid;gap:10px}.src button{text-align:left;padding:16px;background:var(--card)}.src small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.pick{display:block;width:100%;text-align:left;background:#0c1233;border:1px solid var(--line);margin-top:6px;font-weight:400}.pick.on{border-color:var(--gold);outline:1px solid var(--gold)}
+.votes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.votes button{font-size:20px}.votes .on{background:var(--gold);color:#1b1400}
+.chk{display:flex;gap:10px;align-items:center;color:var(--txt);font-size:16px;margin-top:16px}.chk input{width:22px;height:22px}
+.tom{display:flex;align-items:center;gap:12px}.tom b{min-width:90px;text-align:center}.tom button{width:56px;font-size:20px}
+progress{width:100%;height:12px;accent-color:var(--gold)}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:528px;margin:auto;background:#fff;color:#111;border-radius:10px;padding:12px;text-align:center;font-weight:600}
+</style></head><body>
+<header><h1>Soni<b>KÊ</b></h1><input id="me" placeholder="Seu nome" maxlength="24" aria-label="Seu nome"></header>
+<main>
+<section class="now" id="now"><span class="mut">Conectando com a TV...</span></section>
+<div class="mine" id="mine" role="status" hidden></div>
+<section class="now" id="sing" hidden></section>
+<nav><button data-t="pick" class="on">Escolher</button><button data-t="line">Fila</button><button data-t="rank">Placar</button><button data-t="micp">Microfone</button></nav>
+<section id="pick">
+ <div id="src">
+  <form id="yf"><label for="yq" style="margin-top:0">Buscar karaokê no YouTube</label>
+  <div class="row" style="margin-top:0"><input id="yq" maxlength="70" placeholder="Música ou artista" style="flex:3" enterkeyhint="search"><button class="pri">Buscar</button></div></form>
+  <div id="yres"></div>
+  <div class="src" style="margin-top:16px"><button id="goFile">Música do meu celular<small>Arquivo MP3 ou M4A. Letra na TV, tira a voz e muda o tom.</small></button></div>
+ </div>
+ <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden>
+ <div id="fFile" hidden>
+  <h2 id="fName"></h2>
+  <label for="ti">Música</label><input id="ti" maxlength="70">
+  <label for="ar">Artista</label><input id="ar" maxlength="50">
+  <button class="wide" id="find">Buscar letra</button>
+  <div id="lyrs" style="margin-top:8px"></div>
+  <details><summary class="mut" style="margin:12px 0 6px">Colar a letra</summary><textarea id="paste" rows="6" placeholder="Com ou sem os tempos [00:12.50]"></textarea></details>
+  <label class="chk"><input type="checkbox" id="novoc"> Tirar a voz original</label>
+  <label>Tom</label><div class="tom"><button id="tm" aria-label="Baixar tom">−</button><b id="tv">Original</b><button id="tp" aria-label="Subir tom">+</button></div>
+  <div id="prog" hidden><p id="ptx" role="status"></p><progress id="pb" max="100" value="0"></progress></div>
+  <button class="pri wide" id="send">Entrar na fila</button>
+  <button class="wide" id="back1">Cancelar</button>
+ </div>
+</section>
+<section id="line" hidden></section>
+<section id="rank" hidden></section>
+<section id="micp" hidden></section>
+</main><div id="toast" role="status" hidden></div>
+<script src="lame.js" defer></script>
+<script>
+const $=i=>document.getElementById(i);
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const rid=()=>Math.random().toString(36).slice(2,10).padEnd(8,'0');
+/* A mesma pagina roda na TV (http) e no GitHub (https). So a https pode usar o microfone. */
+const SITE='https://renatoecivil-gif.github.io/dj-da-festa/sonike-tv/';
+const Q=new URLSearchParams(location.search),WEB=location.protocol==='https:';
+const TV=(WEB?(Q.get('tv')||st.get('tv')||''):location.hostname).replace(/[^0-9.a-z-]/gi,'');
+const API=WEB?'http://'+TV+':8899':'',LAN=WEB?{targetAddressSpace:'local'}:{};
+if(WEB&&TV)st.set('tv',TV);
+for(const k of ['who','me'])if(WEB&&Q.get(k))st.set(k,Q.get(k));
+let who=st.get('who');if(!who){who=rid();st.set('who',who);}
+$('me').value=st.get('me')||'';$('me').oninput=()=>st.set('me',$('me').value);
+let told='',S=null,fails=0,myVote=null,voteKey='',busy=false,last='';
+function h(t,p,...c){const e=document.createElement(t);Object.assign(e,p||{});c.forEach(x=>x!=null&&e.append(x));return e;}
+let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500);}
+async function post(u,body){const r=await fetch(API+u,{method:'POST',body,...LAN});if(!r.ok)throw new Error(r.status);return r;}
+async function cmd(o){try{await post('/cmd',JSON.stringify(o));setTimeout(poll1,250);return true;}catch(e){toast('A TV não respondeu. Tente de novo.');return false;}}
+const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const nm=s=>s.singer||'Alguém corajoso';
+
+/* ---------- estado da TV ---------- */
+async function poll1(){try{const c=new AbortController(),k=setTimeout(()=>c.abort(),WEB&&!S?60000:5000);const r=await fetch(API+'/state',{signal:c.signal,...LAN});const j=await r.json();clearTimeout(k);if(j&&j.scr){S=j;fails=0;}}catch(e){fails++;}try{micTick();}catch(e){console.error(e);}draw();}
+function draw(){
+  const off=fails>2,sig=JSON.stringify([off,MIC.on,S&&{...S,at:0}]);
+  if(S&&!off&&$('clk'))$('clk').textContent=mm(S.at)+(S.len?' / '+mm(S.len):'');
+  if(sig===last)return;last=sig;
+  const n=$('now');n.textContent='';
+  $('mine').hidden=true;
+  if(off&&!S){n.append(h('h2',{textContent:'Não achei a TV'}),h('p',{className:'mut',textContent:WEB?('targetAddressSpace' in Request.prototype?'Se o Chrome pedir acesso à rede local, toque em Permitir. Confira também se o SoniKÊ está aberto na TV.':'Este navegador não deixa usar o microfone com a TV. Use o Chrome atualizado no Android.'):'Confira se o SoniKÊ está aberto na TV e se o celular está no mesmo Wi-Fi.'}),h('button',{className:'pri wide',textContent:'Tentar de novo',onclick:()=>location.reload()}),WEB?h('a',{className:'btn wide',href:'http://'+TV+':8899/',textContent:'Continuar sem microfone'}):null);return;}
+  if(off){n.append(h('h2',{textContent:'SoniKÊ fechado na TV'}),h('p',{className:'mut',textContent:'Se a música está no YouTube, é normal. Quando acabar, abra o SoniKÊ de novo na TV para dar a nota.'}),h('button',{textContent:'Voltar ao SoniKÊ na TV',className:'pri wide',onclick:()=>ecp('launch/dev')}));return;}
+  if(!S)return;
+  const c=S.cur,nx=S.q[0];
+  if(nx&&nx.by===who){$('mine').hidden=false;$('mine').textContent='Você é o próximo! '+nx.title;if(told!==nx.id){told=nx.id;if(navigator.vibrate)navigator.vibrate([200,100,200]);}}
+  if(S.scr==='home'){n.append(h('h2',{textContent:S.q.length?'Tudo pronto':'Palco livre'}),h('span',{className:'mut',textContent:nx?'Primeiro: '+nm(nx)+' com '+nx.title:'Escolha a primeira música.'}));
+    if(S.q.length)n.append(h('button',{className:'pri wide',textContent:'Começar o show',onclick:()=>cmd({c:'start'})}));}
+  if(S.scr==='line'||S.scr==='call')n.append(h('h2',{textContent:nx?nm(nx)+', é a sua vez!':'Próxima música'}),h('span',{className:'mut',textContent:nx?nx.title:''}));
+  if(S.scr==='stage'&&c)n.append(h('h2',{textContent:c.title}),h('span',{className:'mut'},nm(c)+'  ',h('span',{id:'clk'})),
+    h('div',{className:'row'},h('button',{textContent:S.paused?'Continuar':'Pausar',onclick:()=>cmd({c:'pause'})}),h('button',{textContent:'Próxima',onclick:()=>confirm('Parar esta música?')&&cmd({c:'skip'})})),
+    h('div',{className:'row'},h('button',{textContent:'Atrasar letra',onclick:()=>cmd({c:'sync',v:-.25})}),h('button',{textContent:'Adiantar letra',onclick:()=>cmd({c:'sync',v:.25})})));
+  if(S.scr==='yt'&&c)n.append(h('h2',{textContent:'Vez de '+nm(c)}),h('span',{className:'mut',textContent:c.title}),
+    h('button',{className:'pri wide',textContent:'Abrir na TV',onclick:()=>playYt(c)}),
+    h('a',{className:'btn wide',href:'https://youtu.be/'+c.yt,target:'_blank',rel:'noopener',textContent:'Abrir no celular e transmitir'}),
+    h('p',{className:'mut',textContent:'Se "Abrir na TV" não funcionar, use o segundo botão e toque no ícone de transmitir do YouTube.'}),
+    h('button',{className:'wide',textContent:'Já cantamos, dar a nota',onclick:()=>cmd({c:'skip'})}));
+  const self=S.scr==='vote'&&c&&S.cfg.mode!=='one'&&c.by===who;
+  if(self)n.append(h('h2',{textContent:'A galera está votando'}),h('span',{className:'mut',textContent:(S.miclast>=0?'Microfone: '+S.miclast+'  ·  ':'')+S.votes+(S.votes===1?' voto':' votos')}));
+  if(S.scr==='vote'&&c&&!self){if(voteKey!==c.id){voteKey=c.id;myVote=null;}
+    const g=h('div',{className:'votes'});for(let i=0;i<=10;i++)g.append(h('button',{textContent:i,className:i===myVote?'on':'',onclick:()=>{myVote=i;last='';cmd({c:'vote',who,v:i});draw();}}));
+    n.append(h('h2',{textContent:'Que nota '+nm(c)+' merece?'}),h('span',{className:'mut',textContent:S.left+' s  ·  '+S.votes+(S.votes===1?' voto':' votos')}),g);}
+  if(S.scr==='score')n.append(h('h2',{textContent:'Nota '+S.score}),h('button',{className:'wide',textContent:'Próxima',onclick:()=>cmd({c:'start'})}));
+  if(!/home|line|call/.test(S.scr))n.append(h('p',{style:'margin:12px 0 0'},h('b',{textContent:'A seguir: '}),nx?nm(nx)+' com '+nx.title:'ninguém ainda'));
+  const L=$('line');L.textContent='';
+  if(!S.q.length)L.append(h('p',{className:'mut',textContent:'A fila está vazia.'}));
+  S.q.forEach((s,i)=>L.append(h('div',{className:'item'},h('div',{},h('b',{textContent:(i?(i+1)+'. ':'Próximo: ')+s.title}),h('br'),h('span',{className:'mut',textContent:nm(s)+(s.kind==='yt'?' · YouTube':'')})),
+    i?h('button',{textContent:'Pôr em 1º',onclick:()=>cmd({c:'top',id:s.id})}):null,h('button',{textContent:'Tirar',onclick:()=>confirm('Tirar "'+s.title+'" da fila?')&&cmd({c:'del',id:s.id})}))));
+  const R=$('rank');R.textContent='';
+  if(!S.rank.length)R.append(h('p',{className:'mut',textContent:'Ninguém recebeu nota ainda.'}));
+  else{S.rank.forEach((r,i)=>R.append(h('div',{className:'item'},h('div',{},h('b',{textContent:(i+1)+'. '+r.n}),h('br'),h('span',{className:'mut',textContent:r.t})),h('b',{textContent:r.s}))));R.append(h('button',{className:'wide',textContent:'Zerar placar',onclick:()=>confirm('Zerar o placar?')&&cmd({c:'clearrank'})}));}
+  drawMic();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.t).hidden=x!==b;});});
+function ecp(p){fetch('http://'+TV+':8060/'+p,{method:'POST',mode:'no-cors',...LAN}).catch(()=>{});toast('Pedido enviado para a TV');}
+
+/* ---------- YouTube ---------- */
+function show(x){['src','fFile'].forEach(i=>$(i).hidden=i!==x);}
+$('back1').onclick=()=>{if(!busy)show('src');};
+const dec=t=>new DOMParser().parseFromString(t,'text/html').documentElement.textContent;
+$('yf').onsubmit=async ev=>{ev.preventDefault();const q=$('yq').value.trim(),B=$('yres');if(!q)return toast('Digite a música');$('yq').blur();
+  const id=ytId(q);if(id&&/youtu/.test(q)){addYt(id,'Vídeo do YouTube');return;}
+  B.textContent='Procurando...';
+  try{const r=await fetch(API+'/ys?q='+encodeURIComponent(/karaok/i.test(q)?q:q+' karaoke'),LAN);const j=await r.json().catch(()=>({}));
+    if(!j.items){const m=j.error&&j.error.message||('código '+r.status);throw new Error(/quota/i.test(m)?'O limite de buscas de hoje acabou. Cole o link do vídeo no campo de busca.':'A busca falhou: '+dec(m));}
+    B.textContent='';if(!j.items.length)B.textContent='Nada encontrado.';
+    j.items.forEach(v=>{const t=dec(v.snippet.title),im=(v.snippet.thumbnails||{}).medium;B.append(h('div',{className:'hit'},h('img',{src:im?im.url:'',alt:'',loading:'lazy'}),h('span',{textContent:t}),h('button',{className:'pri',textContent:'Cantar',onclick:()=>addYt(v.id.videoId,t)})));});
+  }catch(e){B.textContent=e.message;}};
+function ytId(u){const m=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m&&m[1];}
+const iso=d=>{const m=/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d||'')||[];return (+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0);};
+async function addYt(id,t){if(!$('me').value.trim()){toast('Digite seu nome primeiro');$('me').focus();return;}
+  let secs=0;try{const j=await (await fetch(API+'/yd?id='+id,LAN)).json();secs=iso(j.items[0].contentDetails.duration);}catch(e){}
+  if(await cmd({c:'add',song:{id:rid(),kind:'yt',yt:id,secs,title:t.slice(0,70),singer:$('me').value.trim(),by:who}})){toast('Entrou na fila');$('yq').value='';$('yres').textContent='';}}
+
+/* ---------- microfone e nota ---------- */
+const MIC={on:false,ctx:null,stream:null,song:null,fr:[],t0:0,iv:0,lastLive:0,done:null,lock:null};
+const ANDROID=!/iPhone|iPad|iPod/.test(navigator.userAgent);
+function goSite(){location.href=SITE+'?tv='+TV+'&who='+who+'&me='+encodeURIComponent($('me').value.trim());}
+async function openMic(){MIC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+async function micOn(){if(!WEB)return goSite();
+  try{MIC.ctx=MIC.ctx||new (window.AudioContext||window.webkitAudioContext)();await MIC.ctx.resume();await openMic();closeMic();MIC.on=true;st.set('mic','1');toast('Microfone pronto');}
+  catch(e){toast('Permita o microfone nas configurações do Chrome');}
+  last='';micTick();draw();}
+function closeMic(){if(MIC.stream)MIC.stream.getTracks().forEach(t=>t.stop());MIC.stream=null;}
+/* altura da voz por autocorrelacao, em semitons */
+function tone(b,sr){const n=Math.floor(b.length/4),x=new Float32Array(n);let e=0;for(let i=0;i<n;i++){x[i]=(b[4*i]+b[4*i+1]+b[4*i+2]+b[4*i+3])/4;e+=x[i]*x[i];}
+  const rms=Math.sqrt(e/n),r=sr/4,a=Math.floor(r/900),z=Math.min(Math.ceil(r/80),n>>1),c=[];if(rms<.004)return{rms,m:0};
+  for(let l=a-1;l<=z+1;l++){let s=0,p=1e-9,q=1e-9;for(let i=0;i+l<n;i++){s+=x[i]*x[i+l];p+=x[i]*x[i];q+=x[i+l]*x[i+l];}c[l]=s/Math.sqrt(p*q);}
+  let top=0;for(let l=a;l<=z;l++)if(c[l]>top)top=c[l];if(top<.8)return{rms,m:0};
+  for(let l=a;l<=z;l++)if(c[l]>top*.93&&c[l]>=c[l-1]&&c[l]>=c[l+1]){const d=c[l-1]-2*c[l]+c[l+1],k=l+(d?.5*(c[l-1]-c[l+1])/d:0);return{rms,m:69+12*Math.log2(r/k/440)};}
+  return{rms,m:0};}
+async function startSing(c){if(!MIC.on||MIC.song)return;MIC.song={id:c.id,title:c.title,yt:c.kind==='yt'};MIC.fr=[];MIC.t0=Date.now();MIC.lastLive=0;MIC.done=null;
+  try{if(MIC.ctx.state!=='running')await MIC.ctx.resume();await openMic();}catch(e){MIC.song=null;MIC.on=false;toast('O microfone não abriu. Ligue de novo.');last='';draw();return;}
+  if(!MIC.song)return closeMic();
+  const an=MIC.ctx.createAnalyser();an.fftSize=2048;MIC.src=MIC.ctx.createMediaStreamSource(MIC.stream);MIC.src.connect(an);const b=new Float32Array(2048);
+  try{MIC.lock=await navigator.wakeLock.request('screen');}catch(e){}
+  clearInterval(MIC.iv);MIC.iv=setInterval(()=>{if(S&&S.paused&&!MIC.song.yt)return;an.getFloatTimeDomainData(b);const f=tone(b,MIC.ctx.sampleRate);f.t=Date.now();MIC.fr.push(f);const i=$('lvl');if(i)i.style.width=Math.min(100,f.rms*400)+'%';
+    if(Date.now()-MIC.lastLive>3000){MIC.lastLive=Date.now();const g=grade();if($('lv'))$('lv').textContent=g?'Nota ao vivo: '+g.v:'Cante perto do celular';if(!MIC.song.yt)post('/cmd',JSON.stringify({c:'live',id:MIC.song.id,v:g?g.v:-1})).catch(()=>{});}},60);
+  drawSing();}
+/* nota: 50% afinacao, 30% quanto cantou, 20% firmeza das notas */
+function grade(){const F=MIC.fr;if(F.length<20)return null;const R=F.map(f=>f.rms).sort((a,b)=>a-b),thr=Math.max(.015,R[Math.floor(R.length*.95)]*.25);
+  const notes=[];let cur=[],voiced=0,held=0;const end=()=>{if(cur.length>=4){const m=[...cur].sort((a,b)=>a-b)[cur.length>>1];notes.push([m,cur.length]);held+=cur.length;}cur=[];};
+  for(const f of F){if(f.m&&f.rms>thr){voiced++;if(cur.length&&Math.abs(f.m-cur[cur.length-1])>.7)end();cur.push(f.m);}else end();}end();
+  const sec=(F[F.length-1].t-F[0].t)/1000,per=sec/F.length;if(voiced*per<3||!notes.length)return null;
+  let x=0,y=0,w=0;for(const [m,l] of notes){x+=l*Math.cos(2*Math.PI*m);y+=l*Math.sin(2*Math.PI*m);w+=l;}
+  const k=Math.min(.9999,Math.hypot(x,y)/w),dev=Math.sqrt(-Math.log(Math.max(k,1e-4))/(2*Math.PI*Math.PI)),cl=v=>Math.max(0,Math.min(1,v));
+  const a=cl(1-(dev-.08)/.26),p=cl(voiced/F.length/.35),f=cl(held/voiced/.8);
+  return{v:Math.round(100*(.25+.75*(.5*a+.3*p+.2*f))),a:Math.round(a*100),p:Math.round(p*100),f:Math.round(f*100)};}
+/* abre o video na TV; quando o tempo dele acaba, traz o SoniKE de volta */
+let opened='',ytEnd=0,ytSong='';
+function playYt(c){opened=c.id;ytSong=c.title;ytEnd=c.secs?Date.now()+(c.secs+20)*1000:0;if(S.mic===who)startSing(c);ecp('launch/837?contentId='+c.yt+'&mediaType=live');}
+function backTv(){ytEnd=0;stopSing();ecp('launch/dev');}
+setInterval(()=>{const b=$('ytl');if(!ytEnd){if(b)b.textContent='';return;}const l=Math.ceil((ytEnd-Date.now())/1000);if(b)b.textContent=l<40?'A TV volta para a nota em '+Math.max(0,l)+' s':'';if($('ytm'))$('ytm').hidden=l>=40;if(l<=0)backTv();},1000);
+function stopSing(){if(!MIC.song)return;clearInterval(MIC.iv);const g=grade();MIC.done={id:MIC.song.id,g};MIC.song=null;try{MIC.src.disconnect();}catch(e){}closeMic();if(MIC.lock){MIC.lock.release().catch(()=>{});MIC.lock=null;}if(!g)toast('Não ouvi voz suficiente para dar nota');drawSing();}
+function drawSing(){const B=$('sing');B.textContent='';B.hidden=!MIC.song;if(!MIC.song)return;
+  B.append(h('h2',{textContent:'Cante aqui: '+MIC.song.title}),h('span',{className:'mut',id:'lv',textContent:'Segure o celular perto da boca'}),h('div',{className:'meter'},h('i',{id:'lvl'})));
+  if(MIC.song.yt)B.append(h('button',{className:'pri wide',textContent:'Terminei, ver a nota',onclick:backTv}),h('p',{className:'mut',id:'ytl'}),h('button',{id:'ytm',hidden:true,textContent:'Esperar mais 1 minuto',onclick:()=>{ytEnd+=60000;}}));}
+/* liga e desliga sozinho conforme a TV */
+function micTick(){if(!S)return;const c=S.cur,up=fails===0;
+  if(up&&S.scr==='yt'&&c&&opened!==c.id&&(S.mic||c.by)===who)playYt(c);
+  if(up&&ytEnd&&S.scr!=='yt')ytEnd=0;
+  if(MIC.song&&up&&(!c||c.id!==MIC.song.id||(S.scr!=='stage'&&S.scr!=='yt')))stopSing();
+  if(MIC.on&&!MIC.song&&c&&S.mic===who&&(!MIC.done||MIC.done.id!==c.id)&&((up&&S.scr==='stage')||(fails===3&&S.scr==='yt')))startSing(c);
+  if(MIC.done&&MIC.done.g&&up&&S.scr==='vote'&&c&&c.id===MIC.done.id&&S.miclast<0)post('/cmd',JSON.stringify({c:'mic',id:c.id,v:MIC.done.g.v})).catch(()=>{});}
+function drawMic(){const B=$('micp');B.textContent='';if(!S)return;const one=S.cfg.mode==='one';
+  B.append(h('h2',{textContent:'Este celular'}));
+  if(!ANDROID)B.append(h('p',{className:'mut',textContent:'No iPhone o microfone não funciona com a TV. Você escolhe músicas e vota normalmente.'}));
+  else if(MIC.on)B.append(h('p',{textContent:'Microfone pronto. Ele liga sozinho na sua vez. Deixe esta página aberta.'}));
+  else B.append(h('p',{className:'mut',textContent:'Ligue uma vez no começo da festa. O Chrome vai pedir microfone e acesso à rede local.'}),h('button',{className:'pri wide',textContent:'Ligar microfone',onclick:micOn}));
+  B.append(h('h2',{textContent:'Quem canta em qual celular',style:'margin-top:24px'}),
+    h('button',{className:'pick'+(one?'':' on'),onclick:()=>cmd({c:'cfg',mode:'each'})},h('b',{textContent:'Cada um no seu'}),h('br'),h('span',{className:'mut',textContent:'O celular que pediu a música é o microfone da vez.'})),
+    h('button',{className:'pick'+(one?' on':''),onclick:()=>{if(!MIC.on)return toast('Ligue o microfone deste celular primeiro');cmd({c:'cfg',mode:'one',who,name:$('me').value.trim()});}},h('b',{textContent:'Um celular para todos'}),h('br'),h('span',{className:'mut',textContent:one?(S.cfg.mic===who?'Este celular é o microfone da festa.':'Microfone da festa: '+(S.cfg.micname||'outro celular')+'. Toque para trocar para este.'):'Este celular vira o microfone. Os outros só escolhem e votam.'})));}
+
+/* ---------- arquivo + letra ---------- */
+let F=null,lyric='',tom=0,dur=0;
+const setTom=v=>{tom=Math.max(-6,Math.min(6,v));$('tv').textContent=tom?(tom>0?'+':'−')+Math.abs(tom/2).toString().replace('.',',')+(Math.abs(tom)>2?' tons':' tom'):'Original';};
+$('tm').onclick=()=>setTom(tom-1);$('tp').onclick=()=>setTom(tom+1);
+$('goFile').onclick=()=>{$('file').value='';$('file').click();};
+$('file').onchange=()=>{F=$('file').files[0];if(!F)return;lyric='';dur=0;$('paste').value='';$('lyrs').textContent='';$('novoc').checked=false;setTom(0);
+  const n=F.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').replace(/[\(\[].*?[\)\]]/g,'').replace(/^\d+[\s.-]+/,'').trim(),p=n.split(/\s+-\s+/);
+  $('ar').value=p.length>1?p[0]:'';$('ti').value=p.length>1?p.slice(1).join(' '):n;$('fName').textContent=F.name;show('fFile');
+  const a=new Audio(),u=URL.createObjectURL(F);a.preload='metadata';a.onloadedmetadata=()=>{dur=isFinite(a.duration)?a.duration:0;URL.revokeObjectURL(u);findLyr();};a.onerror=()=>findLyr();a.src=u;};
+async function lrcSearch(q){const e=encodeURIComponent(q);try{const r=await fetch('https://lrclib.net/api/search?q='+e);if(!r.ok)throw 0;return await r.json();}catch(x){const r=await fetch(API+'/lrc?q='+e,LAN);if(!r.ok)throw new Error('busca');return await r.json();}}
+async function findLyr(){const q=($('ti').value+' '+$('ar').value).trim(),B=$('lyrs');if(!q)return;const mine=F;B.textContent='Procurando a letra...';lyric='';
+  try{let L=await lrcSearch(q);if(F!==mine)return;L=(Array.isArray(L)?L:[]).filter(x=>x.syncedLyrics||x.plainLyrics);
+    const sc=x=>(x.syncedLyrics?0:1000)+(dur?Math.abs(x.duration-dur):0);L.sort((a,b)=>sc(a)-sc(b));B.textContent='';
+    if(!L.length){B.append(h('p',{className:'mut',textContent:'Não achei a letra. Corrija o nome, cole a letra ou cante sem ela.'}));return;}
+    L.slice(0,5).forEach((x,i)=>{const b=h('button',{className:'pick',onclick:()=>{lyric=x.syncedLyrics||x.plainLyrics;B.querySelectorAll('.pick').forEach(y=>y.classList.toggle('on',y===b));}},h('b',{textContent:x.trackName+' - '+x.artistName}),h('br'),h('span',{className:'mut',textContent:mm(Math.round(x.duration||0))+(x.syncedLyrics?' · no ritmo da música':' · tempo aproximado')}));B.append(b);if(!i)b.click();});
+  }catch(e){B.textContent='Não consegui buscar a letra agora. Você pode colar ou cantar sem ela.';}}
+$('find').onclick=findLyr;
+/* letra sem tempos: distribui os versos pela duracao da musica */
+function toLrc(t,d){t=t.replace(/\r/g,'').trim();if(!t||/^\s*\[\d+:\d+/m.test(t))return t;
+  const L=t.split('\n').map(x=>x.trim()).filter(Boolean);d=d||200;const a=d*.08,z=d*.94,tot=L.reduce((s,x)=>s+x.length+8,0);let c=0;
+  return L.map(x=>{const s=a+(z-a)*c/tot;c+=x.length+8;return '['+String(Math.floor(s/60)).padStart(2,'0')+':'+(s%60).toFixed(2).padStart(5,'0')+']'+x;}).join('\n');}
+const zz=()=>new Promise(r=>setTimeout(r));
+function step(t,v){$('ptx').textContent=t;$('pb').value=v;}
+/* voz central: L-R cancela o que esta no meio; os graves do meio voltam */
+function mixdown(buf,cut){const n=buf.length,L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L,o=new Float32Array(n);
+  if(!cut){for(let i=0;i<n;i++)o[i]=(L[i]+R[i])/2;return o;}
+  let es=0,em=0;for(let i=0;i<n;i+=7){es+=Math.abs(L[i]-R[i]);em+=Math.abs(L[i]+R[i]);}
+  if(es<em*.02)return null;
+  const k=1-Math.exp(-2*Math.PI*130/buf.sampleRate);let a=0,b=0;
+  for(let i=0;i<n;i++){const m=(L[i]+R[i])/2;a+=k*(m-a);b+=k*(a-b);o[i]=(L[i]-R[i])*.9+b;}
+  let pk=0;for(let i=0;i<n;i++){const v=Math.abs(o[i]);if(v>pk)pk=v;}const g=pk?.95/pk:1;for(let i=0;i<n;i++)o[i]*=g;return o;}
+/* muda o tom sem mudar a velocidade: estica (WSOLA) e reamostra */
+async function pitch(x,semi){const r=Math.pow(2,semi/12),W=2048,H=1024,Z=400,n=x.length,m=Math.floor(n*r),y=new Float32Array(m+W*2),w=new Float32Array(W);
+  for(let i=0;i<W;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/W);let prev=0;
+  for(let f=0,o=0;o<m;f++,o+=H){let p=Math.floor(o/r);
+    if(f){const t=prev+H;let best=-1e9,bp=p;for(let d=-Z;d<=Z;d+=4){const q=p+d;if(q<0||q+W>=n)continue;let c=0,e=1e-6;for(let i=0;i<H;i+=6){const v=x[q+i]||0;c+=v*(x[t+i]||0);e+=v*v;}c/=Math.sqrt(e);if(c>best){best=c;bp=q;}}p=bp;}
+    for(let i=0;i<W;i++)y[o+i]+=(x[p+i]||0)*w[i];prev=p;
+    if(f%400===0){step('Mudando o tom...',15+25*o/m);await zz();}}
+  const z=new Float32Array(n);for(let i=0;i<n;i++){const q=i*r,a=Math.floor(q),b=q-a;z[i]=(y[a]||0)*(1-b)+(y[a+1]||0)*b;}return z;}
+async function mp3(x,sr){const e=new lamejs.Mp3Encoder(1,sr,128),B=1152,out=[];
+  for(let i=0,k=0;i<x.length;i+=B,k++){const n=Math.min(B,x.length-i),a=new Int16Array(n);for(let j=0;j<n;j++)a[j]=Math.max(-1,Math.min(1,x[i+j]))*32767;const d=e.encodeBuffer(a);if(d.length)out.push(new Uint8Array(d));if(k%150===0){step('Preparando a música...',40+30*i/x.length);await zz();}}
+  const d=e.flush();if(d.length)out.push(new Uint8Array(d));return new Blob(out,{type:'audio/mpeg'});}
+async function upload(blob,id){const C=98304;for(let o=0;o<blob.size;o+=C){const part=await blob.slice(o,o+C).arrayBuffer();let ok=false;
+  for(let t=0;t<4&&!ok;t++){try{await post('/up?id='+id+'&o='+o,part);ok=true;}catch(e){if(e.message==='507')throw new Error('A TV está sem espaço. Espere a fila andar.');await new Promise(r=>setTimeout(r,600));}}
+  if(!ok)throw new Error('A conexão com a TV caiu.');step('Enviando para a TV...',70+30*Math.min(1,(o+C)/blob.size));}}
+$('send').onclick=async()=>{const t=$('ti').value.trim();if(!t)return toast('Digite o nome da música');if(busy)return;busy=true;$('send').disabled=true;$('prog').hidden=false;
+  try{let blob=F;const cut=$('novoc').checked,isMp3=/\.mp3$/i.test(F.name)||F.type==='audio/mpeg';
+    if(cut||tom||!isMp3||F.size>8e6){step('Abrindo a música...',5);
+      const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx=new AC(2,44100,44100),data=await F.arrayBuffer();
+      let buf;try{buf=await new Promise((r,j)=>{const p=ctx.decodeAudioData(data,r,j);if(p&&p.catch)p.catch(j);});}catch(e){throw new Error('O celular não conseguiu abrir este arquivo.');}
+      dur=buf.duration;step('Preparando...',15);await zz();
+      let x=mixdown(buf,cut);if(!x)throw new Error('Esta gravação é mono, não dá para tirar a voz. Desmarque a opção.');
+      const sr=buf.sampleRate;buf=null;if(tom)x=await pitch(x,tom);blob=await mp3(x,sr);}
+    if(blob.size>14.5e6)throw new Error('Música longa demais para a TV.');
+    if(S&&S.used+blob.size>45e6)throw new Error('A fila já está cheia de arquivos. Espere tocar algumas.');
+    const id=rid();await upload(blob,id);
+    const L=toLrc($('paste').value.trim()||lyric,dur);if(L)await post('/lyr?id='+id,L.slice(0,40000));
+    if(!await cmd({c:'add',song:{id,kind:'mp3',title:t,artist:$('ar').value.trim(),singer:$('me').value.trim(),by:who,size:blob.size}}))throw new Error('A TV não respondeu.');
+    toast('Entrou na fila');show('src');
+  }catch(e){toast(e.message||'Não deu certo. Tente de novo.');}
+  busy=false;$('send').disabled=false;$('prog').hidden=true;};
+drawSing();
+(async function loop(){await poll1();setTimeout(loop,S&&(/vote|line|call|yt/.test(S.scr)||MIC.song)?1000:2500);})();
+if(!WEB&&ANDROID)$('now').after(h('button',{className:'wide',textContent:'Ligar o microfone deste celular',onclick:micOn}));
+if(WEB&&ANDROID){const b=h('button',{className:'pri wide',id:'mb',textContent:'Ligar o microfone deste celular',onclick:async()=>{await micOn();b.hidden=MIC.on;}});$('now').after(b);}
+</script></body></html>
