@@ -1118,20 +1118,30 @@ const YTC = {
     LS.set("ytcache", this.m);
   }
 };
+const YTF = {};
 async function ytSearch(q) {
   q = String(q).trim();
   const hit = YTC.get(q);
   if (hit) return hit;
-  const r = await ytSearchNet(q);
-  if (r.length) YTC.set(q, r);
-  return r;
+  const k = q.toLowerCase();
+  if (!YTF[k]) YTF[k] = ytSearchNet(q).then((r) => {
+    if (r.length) YTC.set(q, r);
+    return r;
+  }).finally(() => {
+    delete YTF[k];
+  });
+  return YTF[k];
 }
 async function ytSearchNet(q) {
   if (!CFG.ytKey) throw new Error("nokey");
   const url = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=15&regionCode=BR&relevanceLanguage=pt&q=" + encodeURIComponent(q + (CFG.addKaraoke && !/karaok/i.test(q) ? " karaoke" : "")) + "&key=" + encodeURIComponent(CFG.ytKey);
   const r = await fetch(url);
   const j = await r.json();
-  if (j.error) throw new Error(j.error.message || "erro YouTube");
+  if (j.error) {
+    const rs = ((j.error.errors || [])[0] || {}).reason || "";
+    const m = j.error.message || "";
+    throw new Error(/quota/i.test(rs + m) ? "o limite diário de buscas da chave do YouTube acabou (volta amanhã às 5h). Por enquanto, use “Adicionar pelo link do YouTube”." : /referer|blocked|API key not valid|forbidden/i.test(rs + m) ? "a chave do YouTube recusou esta busca (" + (rs || m).slice(0, 60) + ")." : m || "erro YouTube");
+  }
   return (j.items || []).filter((i) => i.id && i.id.videoId).map((it) => ({ kind: "yt", ytId: it.id.videoId, title: decodeHtml(it.snippet.title), artist: decodeHtml(it.snippet.channelTitle || ""), thumb: (it.snippet.thumbnails && (it.snippet.thumbnails.medium || it.snippet.thumbnails.default) || {}).url || "" }));
 }
 let ytApiP = null;
@@ -2645,17 +2655,26 @@ function buildSearch(root, isGuest) {
     }
     if (!loc.length) skel();
     else paint(null);
+    const slowT = isGuest ? setTimeout(() => {
+      if (my === seq) res.querySelectorAll(".skel .t1").forEach((e, i) => {
+        e.textContent = i ? "" : "Esperando o aparelho principal…";
+      });
+      const t2 = res.querySelector(".skel .t2");
+      if (my === seq && t2) t2.textContent = "Deixe o HeGuKÊ aberto e com a tela ligada nele";
+    }, 4e3) : 0;
     try {
       const items = isGuest ? await guestSearch(q) : await ytSearch(q);
       paint(items);
     } catch (e) {
-      paint([], "Erro na busca do YouTube: " + (e.message === "nokey" ? "sem chave" : e.message));
+      paint(null, e.message === "slow" ? "⏳ O aparelho principal não respondeu. Veja se o HeGuKÊ está aberto e com a tela ligada nele, e toque em Buscar de novo." : e.message === "nokey" ? "O aparelho principal está sem a chave do YouTube." : "Não deu para buscar: " + e.message);
+    } finally {
+      clearTimeout(slowT);
     }
   };
   inp.addEventListener("input", () => {
     clearTimeout(timer);
     const q = inp.value.trim();
-    if (q.length >= 4) timer = setTimeout(() => run(false), 1100);
+    if (q.length >= 4) timer = setTimeout(() => run(false), 1400);
     else if (!q) {
       res.innerHTML = "";
       lastQ = "";
@@ -2743,8 +2762,9 @@ function hostRoom() {
     return;
   }
   let code = LS.get("roomCode", null);
-  if (!code || NET.retry) {
+  if (!code || (NET.retry || 0) >= 36) {
     code = String(Math.floor(1e3 + Math.random() * 9e3));
+    NET.retry = 0;
   }
   const peer = new Peer(ROOM(code), { debug: 1 });
   NET.peer = peer;
@@ -2761,7 +2781,11 @@ function hostRoom() {
     if (e.type === "unavailable-id") {
       peer.destroy();
       NET.retry = (NET.retry || 0) + 1;
-      if (NET.retry < 6) hostRoom();
+      $("#roomStatus").textContent = "Reabrindo a sala " + code + "…";
+      $("#roomBadge").textContent = "Sala " + code + " …";
+      setTimeout(() => {
+        if (NET.peer === peer) hostRoom();
+      }, 5e3);
     } else if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") {
       $("#roomStatus").textContent = "Sem conexão com o servidor de salas. Tentando de novo…";
       setTimeout(() => {
@@ -2886,9 +2910,13 @@ function guestConnect() {
     G.peer = new Peer({ debug: 1 });
     G.peer.on("error", (e) => {
       if (e.type === "peer-unavailable") {
-        setGStatus("Sala não encontrada");
-        toast("Sala " + G.code + " não encontrada. Confira o código e se o aparelho principal está com o app aberto.", 4500);
-        if (G.retry++ < 20) setTimeout(guestConnect, 5e3);
+        setGStatus("⏳ Esperando a sala " + G.code);
+        if (!G.warned) {
+          G.warned = true;
+          toast("Sala " + G.code + " ainda não está aberta. Deixe o HeGuKÊ aberto no aparelho principal — aqui conecta sozinho quando ela abrir.", 6e3);
+        }
+        clearTimeout(G.rt);
+        G.rt = setTimeout(guestConnect, G.retry++ < 30 ? 4e3 : 1e4);
       } else setGStatus("Erro de rede");
     });
     G.peer.on("disconnected", () => {
@@ -2905,6 +2933,7 @@ function guestConnect() {
     G.conn = conn;
     conn.on("open", () => {
       G.retry = 0;
+      G.warned = false;
       setGStatus("🟢 Conectado");
       if (G.stream) callHost();
     });
@@ -2931,9 +2960,9 @@ function guestSearch(q) {
     setTimeout(() => {
       if (G.pending[reqId]) {
         delete G.pending[reqId];
-        rej(new Error("demorou demais"));
+        rej(new Error("slow"));
       }
-    }, 15e3);
+    }, 2e4);
   });
 }
 function onGuestData(d) {
@@ -3086,6 +3115,23 @@ async function wakeLock(on) {
   }
 }
 document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    const pr = NET.peer;
+    if (NET.role === "host" && pr) {
+      if (pr.destroyed) {
+        if (!NET.retry) hostRoom();
+      } else if (pr.disconnected) try {
+        pr.reconnect();
+      } catch (_) {
+      }
+    }
+    if (NET.role === "guest" && G.code && !(G.conn && G.conn.open)) {
+      clearTimeout(G.rt);
+      guestConnect();
+    }
+  }
+});
+document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && (P.item && !P.ended || G.stream)) wakeLock(true);
 });
 function latInfo() {
@@ -3159,7 +3205,7 @@ function settingsModal() {
         bc({ type: "cfg", hasKey: !!CFG.ytKey, guestControl: CFG.guestControl });
       })
     ),
-    h("p", { class: "center" }, h("small", {}, "HeGuKÊ 1.12 · HeGu Apps · " + (navigator.userAgent.match(/Chrome\/[\d.]+/) || ["navegador ?"])[0] + " · " + (navigator.userAgent.match(/Android [\d.]+/) || [""])[0] + (window.Peer ? " · sala ok" : " · sala indisponível"))),
+    h("p", { class: "center" }, h("small", {}, "HeGuKÊ 1.14 · HeGu Apps · " + (navigator.userAgent.match(/Chrome\/[\d.]+/) || ["navegador ?"])[0] + " · " + (navigator.userAgent.match(/Android [\d.]+/) || [""])[0] + (window.Peer ? " · sala ok" : " · sala indisponível"))),
     h("button", { class: "pri big", onclick: closeModal }, "Pronto")
   ));
 }
