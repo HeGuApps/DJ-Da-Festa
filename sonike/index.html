@@ -284,7 +284,7 @@ body.tv .item .t1{font-size:17px}
           <li>Digitam o nome e o código acima → <b>Entrar</b>.</li>
           <li>Pronto: escolhem músicas e podem cantar a <b>2ª voz</b> pelo próprio celular.</li>
         </ol>
-        <button class="pri big" id="btnQR">📷 Mostrar QR code / Convidar</button>
+        <button class="pri big" id="btnQR">📷 Mostrar QR code / Convidar (principal)</button>
         <button class="ghost big" id="btnZap">📲 Convidar pelo WhatsApp</button>
         <button class="ghost big" id="btnCopyLink">📋 Copiar convite</button>
       </div>
@@ -2821,7 +2821,7 @@ function buildSearch(root, isGuest) {
 /*CONEXAO-INICIO — principal↔convidado (23/12/2026): estados explícitos, retry limitado,
   código/QR só após Peer "open", diagnóstico no convidado, mesmo-aparelho. Testável em Node:
   extrair entre CONEXAO-INICIO/FIM com mocks de $, LS, Peer, timers. */
-const CONEXAO_VERSAO = (typeof TV !== "undefined" && TV) ? "1.29" : (typeof WEB_CONV !== "undefined" && WEB_CONV ? "1.33" : "1.36");
+const CONEXAO_VERSAO = (typeof TV !== "undefined" && TV) ? "1.30" : (typeof WEB_CONV !== "undefined" && WEB_CONV ? "1.34" : "1.37");
 const ROOM = (c) => "cantaai-karaoke-sala-" + c;
 // 1.36: ID longo persistente do principal (vai no QR/link como rid=).
 // O codigo de 4 digitos e global no servidor publico: sessao zumbi segura
@@ -2841,15 +2841,17 @@ const ROOM_LONGO = (c) => ROOM(c) + "-" + roomRid();
 // TURN publico so UDP): atras de CGNAT/firewall a ligacao direta nunca
 // fechava e o convidado antigo ficava "Conectando..." sem timeout.
 function iceServers() {
-  const turn = [];
-  for (const h of ["eu-0.turn.peerjs.com", "us-0.turn.peerjs.com"]) {
-    turn.push("turn:" + h + ":3478?transport=udp");
-    turn.push("turn:" + h + ":3478?transport=tcp");
-    turn.push("turns:" + h + ":443?transport=tcp");
-  }
+  // 1.37: TURN publico do PeerJS so escuta UDP 3478 (default da lib).
+  // A 1.36 inventou TCP 3478/TLS 443 nesse host: alocacoes mortas no ICE.
+  // Segundo provedor OpenRelay escuta 80/443 (UDP/TCP/TLS) pra firewall.
   return [
-    { urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] },
-    { urls: turn, username: "peerjs", credential: "peerjsp" },
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478", "stun:openrelay.metered.ca:80"] },
+    { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"],
+      username: "peerjs", credential: "peerjsp" },
+    { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443",
+             "turn:openrelay.metered.ca:80?transport=tcp", "turn:openrelay.metered.ca:443?transport=tcp",
+             "turns:openrelay.metered.ca:443?transport=tcp"],
+      username: "openrelayproject", credential: "openrelayproject" },
   ];
 }
 function peerOpts(relayOnly) {
@@ -2988,10 +2990,10 @@ const HOST_MAX_SEM_RESPOSTA = 3;
 const GUEST_MAX_TENTATIVAS = 20;     // 1.35: cobre a janela do host reivindicar o proprio codigo (~1min+); depois para e mostra motivo + botões
 const GUEST_ESPERA = [3e3, 4e3, 5e3, 7e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3, 10e3];
 const GUEST_PEER_TIMEOUT = 12e3;     // nosso Peer não abriu (rede/servidor)
-const GUEST_CONN_TIMEOUT = 15e3;     // sala existe mas ligação direta não fechou (ICE/NAT/suspenso)
+const GUEST_CONN_TIMEOUT = 22e3; // 1.37 relay/rede movel leva mais     // sala existe mas ligação direta não fechou (ICE/NAT/suspenso)
 const PEER_ESPERA_MAX = 10e3;        // PeerJS ausente: espera o carregador/CDN até 10s
 const MESMO_APARELHO_TXT = "⚠️ O principal é este mesmo celular? Ao abrir o navegador ele vai para segundo plano e o Android pode pausar a sala. Volte ao HeGuKÊ principal, deixe ele aberto na frente (tela acesa) e use OUTRO celular como convidado — ou escolha as músicas no próprio principal.";
-function salaAberta() { return NET.role === "host" && !!NET.code && (NET.state === "aberta" || NET.longoOk); } // 1.36: QR/ID longo aberto = sala alcancavel mesmo com codigo preso
+function salaAberta() { return NET.role === "host" && !!NET.code && (NET.state === "aberta" || NET.longoOk || NET.canalOk); } // 1.37 canal servidor conta // 1.36: QR/ID longo aberto = sala alcancavel mesmo com codigo preso
 function elTxt(sel, txt) { const e = $(sel); if (e) e.textContent = txt; }
 function elShow(sel, show) { const e = $(sel); if (e) e.style.display = show ? "" : "none"; }
 function hostStatusText() {
@@ -3031,6 +3033,7 @@ function hostHeartbeatStart() {
   NET.hbTimer = setInterval(hostHeartbeat, 5e3);
 }
 function pararConexaoHost() {
+  canalStop();
   clearTimeout(NET.timer); clearTimeout(NET.openTimer); clearInterval(NET.hbTimer); clearInterval(NET.syncTimer);
   NET.gen = (NET.gen || 0) + 1;
   if (NET.peer) { try { NET.peer.destroy(); } catch (e) {} }
@@ -3057,6 +3060,7 @@ function hostRoom(opts) {
   if (!/^\d{4}$/.test(code || "")) code = novoCodigoSala(null);
   if (opts.newCode || opts.manual) { NET.retry = 0; NET.semResposta = 0; }
   NET.pendingCode = code; NET.code = null; NET.state = "abrindo"; NET.detalhe = "";
+  canalStart("host", code); // 1.37 canal servidor em paralelo ao P2P
   renderHostConn();
   const gen = NET.gen = (NET.gen || 0) + 1;
   let pollsPeer = 0;
@@ -3246,6 +3250,143 @@ function hostTrocarCodigo() {
     confirmBox("Trocar o código desconecta quem já entrou. Continuar?", "Trocar código").then((ok) => { if (ok) fazer(); });
   else fazer();
 }
+
+/* ---------- 1.37: canal de dados via servidor (Supabase Realtime) ----------
+   P2P direto era o unico transporte: atras de CGNAT/firewall o ICE nunca
+   fechava (print 24/12: servidor ok, timeout ligacao direta, celulares
+   diferentes). Agora estado/fila/comandos/busca tambem vao por broadcast
+   no servidor, em paralelo ao P2P; quem abrir primeiro conecta. Microfone
+   (midia) continua P2P. Codigo preso/zumbi no PeerJS nao bloqueia: o
+   principal real esta neste canal. */
+const CANAL = { ws: null, topic: null, joined: false, role: null, code: null, me: null, ref: 0, helloTimer: null, hbTimer: null, gen: 0 };
+function canalMe() {
+  if (!CANAL.me) {
+    let id = LS.get("guestId", "");
+    if (!/^[a-z0-9]{8,24}$/.test(id || "")) { id = "g" + Math.random().toString(36).slice(2, 12); LS.set("guestId", id); }
+    CANAL.me = id;
+  }
+  return CANAL.me;
+}
+function canalSend(para, dados) {
+  try {
+    if (!CANAL.ws || CANAL.ws.readyState !== 1 || !CANAL.joined) return false;
+    CANAL.ws.send(JSON.stringify({ topic: CANAL.topic, event: "broadcast",
+      payload: { type: "broadcast", event: "hegu",
+        payload: { de: CANAL.role === "host" ? "host" : canalMe(), para, rid: roomRid(), dados } },
+      ref: String(++CANAL.ref) }));
+    return true;
+  } catch (e) { return false; }
+}
+function canalFakeHost(guestId, nome) {
+  return { peer: guestId, open: true, metadata: { name: nome || "Convidado" }, canal: true,
+    send: (m) => canalSend(guestId, m), close: () => {} };
+}
+function canalFakeGuest() {
+  return { peer: "host", open: true, canal: true,
+    send: (m) => canalSend("host", m), close: () => {} };
+}
+function canalHello() {
+  canalSend("host", { type: "canal-hello", name: G.name || "Convidado" });
+}
+function canalStart(role, code) {
+  try {
+    if (!code || typeof WebSocket === "undefined") return;
+    const topic = "realtime:heguke-sala-" + code;
+    if (CANAL.topic === topic && CANAL.role === role && CANAL.ws && CANAL.ws.readyState <= 1) return;
+    canalStop();
+    CANAL.role = role; CANAL.code = code; CANAL.topic = topic; CANAL.joined = false;
+    const gen = ++CANAL.gen;
+    const ws = new WebSocket("wss://dffdtvgfdwglefnijezf.supabase.co/realtime/v1/websocket?apikey=sb_publishable_31Bw3JlwRffZCtzQpRxUkQ_vSgPehD4&vsn=1.0.0");
+    CANAL.ws = ws;
+    ws.onopen = () => {
+      if (gen !== CANAL.gen) return;
+      ws.send(JSON.stringify({ topic, event: "phx_join",
+        payload: { config: { broadcast: { self: false, ack: false }, presence: { key: role === "host" ? "host" : canalMe() } } },
+        ref: "join" }));
+    };
+    ws.onmessage = (ev) => {
+      if (gen !== CANAL.gen) return;
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.event === "phx_reply" && m.ref === "join") {
+        CANAL.joined = m.payload && m.payload.status === "ok";
+        if (CANAL.joined) {
+          if (role === "host") {
+            NET.canalOk = true;
+            if (!NET.code) NET.code = code;
+            if (NET.state !== "aberta") { NET.state = "aberta"; }
+            hostSyncStart(); renderHostConn(); bcSnapshot();
+          } else {
+            canalHello();
+            clearInterval(CANAL.helloTimer);
+            CANAL.helloTimer = setInterval(() => { if (G.state !== "conectado") canalHello(); }, 4e3);
+          }
+        }
+        return;
+      }
+      if (m.event !== "broadcast" || !m.payload || m.payload.event !== "hegu") return;
+      const env = m.payload.payload || {};
+      const dados = env.dados || {};
+      if (role === "host") {
+        if (!env.de || env.de === "host") return;
+        let item = NET.conns.get(env.de);
+        if (!item || !item.conn || !item.conn.canal) {
+          const conn = canalFakeHost(env.de, dados.name);
+          item = { conn, name: String(dados.name || "Convidado").slice(0, 30) };
+          NET.conns.set(env.de, item);
+          if (dados.type === "canal-hello") {
+            enviarSnapshot(conn, true);
+            toast("👋 " + item.name + " entrou na sala");
+            renderPeople();
+            return;
+          }
+        }
+        if (dados.type === "canal-hello") { enviarSnapshot(item.conn, true); return; }
+        onHostData(item.conn, dados);
+      } else {
+        if (env.de !== "host") return;
+        const rid = urlRid();
+        if (rid && env.rid && env.rid !== rid) return; // QR de outro principal
+        if (env.para && env.para !== "*" && env.para !== canalMe()) return;
+        G.canalOk = true; G.lastMsgAt = Date.now();
+        if (G.state !== "conectado") {
+          clearTimeout(G.rt); clearTimeout(G.connTimer); clearTimeout(G.peerTimer);
+          G.conn = canalFakeGuest(); G.connecting = false; G.state = "conectado";
+          G.attempt = 0; G.lastError = "";
+          setGStatus("🟢 Conectado");
+          renderGuestConn("", false);
+          guestSyncStart();
+        }
+        if (dados.type !== "canal-host") onGuestData(dados);
+      }
+    };
+    ws.onclose = () => {
+      if (gen !== CANAL.gen) return;
+      CANAL.joined = false;
+      if (role === "host") NET.canalOk = false; else G.canalOk = false;
+      // reconecta sozinho enquanto a sala existir (host espelhando/2o plano)
+      setTimeout(() => {
+        if (gen === CANAL.gen && ((role === "host" && NET.role === "host") || (role === "guest" && NET.role === "guest" && G.code))) {
+          CANAL.ws = null; CANAL.topic = null; canalStart(role, code);
+        }
+      }, 3e3);
+    };
+    ws.onerror = () => { try { ws.close(); } catch (e) {} };
+    clearInterval(CANAL.hbTimer);
+    CANAL.hbTimer = setInterval(() => {
+      try { if (CANAL.ws && CANAL.ws.readyState === 1)
+        CANAL.ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(++CANAL.ref) })); } catch (e) {}
+    }, 25e3);
+  } catch (e) {}
+}
+function canalStop() {
+  CANAL.gen++;
+  clearInterval(CANAL.helloTimer); clearInterval(CANAL.hbTimer);
+  if (CANAL.ws) { try { CANAL.ws.onclose = null; CANAL.ws.close(); } catch (e) {} }
+  CANAL.ws = null; CANAL.topic = null; CANAL.joined = false;
+  if (typeof NET !== "undefined") NET.canalOk = false;
+  if (typeof G !== "undefined") G.canalOk = false;
+}
+
 /* ---------- convidado ---------- */
 function setGStatus(t) { elTxt("#gStatus", t); }
 function gsend(m) {
@@ -3267,6 +3408,8 @@ function guestDiagTxt() {
     + " · servidor " + (G.peer && G.peer.open ? "ok" : "sem confirmar")
     + " · internet " + (typeof navigator !== "undefined" && navigator.onLine === false ? "OFFLINE" : "online")
     + (G.destino ? " · destino " + (String(G.destino).length > 30 ? "link/QR" : "código") : "")
+    + " · canal servidor " + (G.canalOk ? "conectado" : CANAL.joined ? "aguardando principal" : "ligando")
+    + (G.attempt % 2 === 0 && G.attempt ? " · via relay" : "")
     + (G.lastError ? " · último erro: " + G.lastError : "")
     + " · versão " + CONEXAO_VERSAO + (typeof WEB_CONV !== "undefined" && WEB_CONV ? " web" : "");
 }
@@ -3294,6 +3437,7 @@ function guestSyncTick() {
   try {
     if (NET.role !== "guest" || G.state !== "conectado" || !G.conn) return;
     const idade = Date.now() - (G.lastMsgAt || 0);
+    if (G.canalOk && idade > 10e3) { canalHello(); pedirSnapshot(false); return; } // 1.37 canal vivo: so pede estado
     if (idade > 22e3) {
       // Mudo ha tempo demais: ligacao congelada (host suspendeu/voltou).
       // Fecha e reconecta do zero — ao abrir pede snapshot na hora.
@@ -3316,12 +3460,14 @@ function guestParar(motivo, status) {
   renderGuestConn(motivo, true);
 }
 function pararConexaoGuest() {
+  canalStop();
   clearTimeout(G.rt); clearTimeout(G.connTimer); clearTimeout(G.peerTimer); clearInterval(G.syncTimer);
   G.gen = (G.gen || 0) + 1; G.connecting = false; G.state = "idle";
   if (G.conn) { try { G.conn.close(); } catch (e) {} G.conn = null; }
   if (G.peer) { try { G.peer.destroy(); } catch (e) {} G.peer = null; }
 }
 function guestAgendarRetry(motivo, status) {
+  if (G.state === "conectado" && G.canalOk) return; // 1.37 canal segurando
   clearTimeout(G.rt); clearTimeout(G.connTimer); clearTimeout(G.peerTimer);
   G.connecting = false;
   if ((G.attempt || 0) >= GUEST_MAX_TENTATIVAS) {
@@ -3356,6 +3502,7 @@ function guestConnect(manual) {
   G.attempt = (G.attempt || 0) + 1;
   if (!G.startedAt) G.startedAt = Date.now();
   G.connecting = true; G.state = "conectando";
+  canalStart("guest", G.code); // 1.37 canal servidor em paralelo ao P2P
   setGStatus("Conectando à sala " + G.code + "…");
   renderGuestConn("Procurando a sala " + G.code + " no servidor… (tentativa " + G.attempt + "/" + GUEST_MAX_TENTATIVAS + ")", true);
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -3381,7 +3528,7 @@ function guestConnect(manual) {
     // zumbi (open=true mas morto) fazia o connect nunca expirar.
     if (G.peer && !G.peer.destroyed) { try { G.peer.destroy(); } catch (e) {} G.peer = null; }
     if (!G.peer || G.peer.destroyed) {
-      try { G.peer = new Peer(peerOpts(G.attempt % 3 === 0)); }
+      try { G.peer = new Peer(peerOpts(G.attempt % 2 === 0)); } // 1.37 relay ja na 2a
       catch (e) {
         G.lastError = "PeerJS: " + (e && e.message || e);
         guestAgendarRetry("Não consegui iniciar a conexão (" + G.lastError + ").", "⛔ Erro ao conectar");
@@ -3427,7 +3574,7 @@ function guestConnect(manual) {
       }
       G.conn = conn;
       G.connTimer = setTimeout(() => {
-        if (gen !== G.gen || (conn && conn.open)) return;
+        if (gen !== G.gen || (conn && conn.open) || G.state === "conectado") return; // 1.37 canal ja conectou
         G.lastError = "timeout ligação direta";
         if (G.conn === conn) G.conn = null;
         try { conn.close(); } catch (_) {}
@@ -3700,7 +3847,8 @@ function callHost() {
     G.call.close();
   } catch (e) {
   }
-  G.call = G.peer.call(ROOM(G.code), G.stream, { metadata: { name: G.name } });
+  const ridMic = G.rid || urlRid();
+  G.call = G.peer.call(ridMic ? ROOM(G.code) + "-" + ridMic : ROOM(G.code), G.stream, { metadata: { name: G.name } }); // 1.37 mic pelo QR/rid
 }
 async function guestMic() {
   if (G.stream) {
@@ -3862,7 +4010,7 @@ function settingsModal() {
         bc({ type: "cfg", hasKey: !!CFG.ytKey, guestControl: CFG.guestControl });
       })
     ),
-    h("p", { class: "center" }, h("small", {}, "HeGuKÊ 1.33 web (convidado) · HeGu Apps · " + (navigator.userAgent.match(/Chrome\/[\d.]+/) || ["navegador ?"])[0] + " · " + (navigator.userAgent.match(/Android [\d.]+/) || [""])[0] + (window.Peer ? " · sala " + (NET.state || "—") + (NET.longoOk ? "+QR" : "") + " · convidados " + (NET.conns ? NET.conns.size : 0) + (NET.ultimoIce ? " · ICE " + NET.ultimoIce : "") : " · sala indisponível"))),
+    h("p", { class: "center" }, h("small", {}, "HeGuKÊ 1.34 web (convidado) · HeGu Apps · " + (navigator.userAgent.match(/Chrome\/[\d.]+/) || ["navegador ?"])[0] + " · " + (navigator.userAgent.match(/Android [\d.]+/) || [""])[0] + (window.Peer ? " · sala " + (NET.state || "—") + (NET.longoOk ? "+QR" : "") + " · convidados " + (NET.conns ? NET.conns.size : 0) + (NET.ultimoIce ? " · ICE " + NET.ultimoIce : "") : " · sala indisponível"))),
     h("button", { class: "pri big", onclick: closeModal }, "Pronto")
   ));
 }
