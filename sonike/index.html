@@ -2821,7 +2821,7 @@ function buildSearch(root, isGuest) {
 /*CONEXAO-INICIO — principal↔convidado (23/12/2026): estados explícitos, retry limitado,
   código/QR só após Peer "open", diagnóstico no convidado, mesmo-aparelho. Testável em Node:
   extrair entre CONEXAO-INICIO/FIM com mocks de $, LS, Peer, timers. */
-const CONEXAO_VERSAO = (typeof TV !== "undefined" && TV) ? "1.30" : (typeof WEB_CONV !== "undefined" && WEB_CONV ? "1.34" : "1.37");
+const CONEXAO_VERSAO = (typeof TV !== "undefined" && TV) ? "1.31" : (typeof WEB_CONV !== "undefined" && WEB_CONV ? "1.35" : "1.38");
 const ROOM = (c) => "cantaai-karaoke-sala-" + c;
 // 1.36: ID longo persistente do principal (vai no QR/link como rid=).
 // O codigo de 4 digitos e global no servidor publico: sessao zumbi segura
@@ -3355,7 +3355,7 @@ function canalStart(role, code) {
           setGStatus("🟢 Conectado");
           renderGuestConn("", false);
           guestSyncStart();
-        }
+        } else if (!G.conn || !G.conn.open) G.conn = canalFakeGuest(); // 1.38
         if (dados.type !== "canal-host") onGuestData(dados);
       }
     };
@@ -3389,8 +3389,16 @@ function canalStop() {
 
 /* ---------- convidado ---------- */
 function setGStatus(t) { elTxt("#gStatus", t); }
+// 1.38: ligacao em uso. A direta (P2P) que ainda nao abriu nao vale:
+// se o canal do servidor esta de pe, ele leva a mensagem.
+function guestLink() {
+  if (G.conn && G.conn.open) return G.conn;
+  if (G.canalOk && CANAL.joined) { G.conn = canalFakeGuest(); return G.conn; }
+  return null;
+}
 function gsend(m) {
-  if (G.conn && G.conn.open) { G.conn.send(m); return true; }
+  const c = guestLink();
+  if (c) { c.send(m); return true; }
   toast("Sem conexão com a sala"); return false;
 }
 function mesmoNavegadorHost() {
@@ -3425,17 +3433,18 @@ function renderGuestConn(msg, mostrarBotoes) {
 }
 function pedirSnapshot(force) {
   try {
-    if (NET.role !== "guest" || !G.conn || !G.conn.open) return false;
+    const c = NET.role === "guest" ? guestLink() : null;
+    if (!c) return false;
     const agora = Date.now();
     if (!force && agora - (G.lastSyncReq || 0) < 4e3) return false;
     G.lastSyncReq = agora;
-    G.conn.send({ type: "sync", ts: agora });
+    c.send({ type: "sync", ts: agora });
     return true;
   } catch (e) { return false; }
 }
 function guestSyncTick() {
   try {
-    if (NET.role !== "guest" || G.state !== "conectado" || !G.conn) return;
+    if (NET.role !== "guest" || G.state !== "conectado" || (!G.conn && !G.canalOk)) return;
     const idade = Date.now() - (G.lastMsgAt || 0);
     if (G.canalOk && idade > 10e3) { canalHello(); pedirSnapshot(false); return; } // 1.37 canal vivo: so pede estado
     if (idade > 22e3) {
@@ -3572,7 +3581,8 @@ function guestConnect(manual) {
         guestAgendarRetry("Não consegui chamar a sala (" + G.lastError + ").", "⛔ Erro ao conectar");
         return;
       }
-      G.conn = conn;
+      if (G.state === "conectado" && G.conn && G.conn.canal && G.conn.open) G.p2pConn = conn; // 1.38 canal ja leva
+      else G.conn = conn;
       G.connTimer = setTimeout(() => {
         if (gen !== G.gen || (conn && conn.open) || G.state === "conectado") return; // 1.37 canal ja conectou
         G.lastError = "timeout ligação direta";
@@ -3583,7 +3593,8 @@ function guestConnect(manual) {
           "⏳ Principal não respondeu");
       }, GUEST_CONN_TIMEOUT);
       conn.on("open", () => {
-        if (gen !== G.gen || G.conn !== conn) return;
+        if (gen !== G.gen || (G.conn !== conn && G.p2pConn !== conn)) return;
+        G.conn = conn; G.p2pConn = null; // 1.38 direta abriu: passa a ser a principal
         clearTimeout(G.connTimer); clearTimeout(G.rt);
         G.connecting = false; G.state = "conectado"; G.attempt = 0; G.warned = false; G.lastError = "";
         G.lastMsgAt = Date.now();
@@ -3595,8 +3606,9 @@ function guestConnect(manual) {
       });
       conn.on("data", onGuestData);
       conn.on("close", () => {
+        if (G.p2pConn === conn) { G.p2pConn = null; return; } // 1.38 direta reserva caiu: canal segue
         if (gen !== G.gen || NET.role !== "guest" || G.conn !== conn) return; // close nosso (erro/timeout) não agenda 2º retry
-        if (G.conn === conn) G.conn = null;
+        if (G.conn === conn) G.conn = G.canalOk && CANAL.joined ? canalFakeGuest() : null; // 1.38 cai pro canal
         if (G.state === "conectado") { G.attempt = 0; G.startedAt = Date.now(); }
         G.lastError = "ligação fechou";
         guestAgendarRetry("A ligação com a sala caiu (principal fechou, suspendeu ou trocou de rede).", "Reconectando…");
