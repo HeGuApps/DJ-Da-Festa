@@ -118,7 +118,8 @@ function draw(){
      h('button',{className:'wide',textContent:'Esperar mais 1 minuto',onclick:()=>{ytEnd=Math.max(ytEnd,Date.now())+60000;toast('Mais 1 minuto de YouTube');}}),
      h('p',{className:'mut',textContent:'Deixe esta tela acesa: no fim do vídeo é ela que fecha o YouTube e traz a TV de volta para a nota.'}),
      h('p',{className:'mut',textContent:'Se a TV não voltar: aperte a casinha do controle e abra o HeGuKÊ na lista de canais. A nota aparece na hora.'}),
-     S.ecp&&S.ecp!=='permissive'?h('p',{className:'mut',textContent:'Para a volta automática pode ser preciso, no Roku: Configurações > Sistema > Configurações avançadas do sistema > Controle por aplicativos móveis > Acesso à rede > Permissivo (agora: '+S.ecp+').'}):'');return;}
+     S.ecp&&S.ecp!=='permissive'?h('p',{className:'mut',textContent:'Para a volta automática pode ser preciso, no Roku: Configurações > Sistema > Configurações avançadas do sistema > Controle por aplicativos móveis > Acesso à rede > Permissivo (agora: '+S.ecp+').'}):'',
+     h('p',{className:'mut',style:'font-size:12px',textContent:'Diagnóstico: modo '+(S.ecp||'?')+' · TV pediu '+(S.ecplast||'nada')+' · '+(WEB?(window.opener?'site com aba da TV':'site sem aba da TV'):'página da TV')}));return;}
   if(off){n.append(h('h2',{textContent:'HeGuKÊ fechado na TV'}),h('p',{className:'mut',textContent:'Se a música está no YouTube, é normal. Quando acabar, abra o HeGuKÊ de novo na TV para dar a nota.'}),h('button',{textContent:'Voltar ao HeGuKÊ na TV',className:'pri wide',onclick:()=>ecp('launch/dev')}));return;}
   if(!S)return;
   $('ksum').textContent=S.haskey?'Chave do YouTube: ativa na TV':'Chave do YouTube: falta (toque aqui)';
@@ -132,7 +133,7 @@ function draw(){
     h('div',{className:'row'},h('button',{textContent:'Atrasar letra',onclick:()=>cmd({c:'sync',v:-.25})}),h('button',{textContent:'Adiantar letra',onclick:()=>cmd({c:'sync',v:.25})})));
   if(S.scr==='yt'&&c)n.append(h('h2',{textContent:'Vez de '+nm(c)}),h('span',{className:'mut',textContent:c.title}),
     S.ytgo===false?h('p',{style:'margin:8px 0 0;font-weight:700',textContent:'O vídeo abre na TV em '+S.left+' s (Voltar no controle devolve para a fila)'}):'',
-    h('button',{className:'pri wide',textContent:'Abrir na TV',onclick:()=>playYt(c)}),
+    h('button',{className:'pri wide',textContent:'Abrir na TV',onclick:()=>{cmd({c:'ytopen'});opened='';playYt(c);}}),
     h('a',{className:'btn wide',href:'https://youtu.be/'+c.yt,target:'_blank',rel:'noopener',textContent:'Abrir no celular e transmitir'}),
     h('p',{className:'mut',textContent:'Se "Abrir na TV" não funcionar, use o segundo botão e toque no ícone de transmitir do YouTube.'}),
     h('button',{className:'wide',textContent:'Já cantamos, dar a nota',onclick:()=>cmd({c:'skip'})}));
@@ -153,7 +154,7 @@ function draw(){
   drawMic();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.t).hidden=x!==b;});});
-function ecp(p){fetch('http://'+TV+':8060/'+p,{method:'POST',mode:'no-cors',...LAN}).catch(()=>{});toast('Pedido enviado para a TV');}
+function ecp(p){tvEcp(p);toast('Pedido enviado para a TV');}
 
 /* ---------- YouTube ---------- */
 function show(x){['src','fFile'].forEach(i=>$(i).hidden=i!==x);}
@@ -180,7 +181,7 @@ async function addYt(id,t){if(!$('me').value.trim()){toast('Digite seu nome prim
 /* ---------- microfone e nota ---------- */
 const MIC={on:false,ctx:null,stream:null,song:null,fr:[],t0:0,iv:0,lastLive:0,done:null,lock:null};
 const ANDROID=!/iPhone|iPad|iPod/.test(navigator.userAgent);
-function goSite(){const y=S&&S.scr==='yt'?'#'+encodeURIComponent(JSON.stringify({...S,q:S.q.slice(0,3),rank:[]})):'';location.href=SITE+'?tv='+TV+'&p='+PORT+'&who='+who+'&me='+encodeURIComponent($('me').value.trim())+y;}
+function goSite(){const y=S&&S.scr==='yt'?'#'+encodeURIComponent(JSON.stringify({...S,q:S.q.slice(0,3),rank:[]})):'';const u=SITE+'?tv='+TV+'&p='+PORT+'&who='+who+'&me='+encodeURIComponent($('me').value.trim())+y;const w=window.open(u,'hegu_mic');if(w)toast('Microfone abriu em outra aba. Deixe esta aqui aberta atrás.');else location.href=u;}
 async function openMic(){MIC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
 async function micOn(){if(!WEB)return goSite();
   try{MIC.ctx=MIC.ctx||new (window.AudioContext||window.webkitAudioContext)();await MIC.ctx.resume();await openMic();closeMic();MIC.on=true;st.set('mic','1');toast('Microfone pronto');}
@@ -214,9 +215,14 @@ function grade(){const F=MIC.fr;if(F.length<20)return null;const R=F.map(f=>f.rm
 /* abre o video na TV; quando o tempo dele acaba, traz o HeGuKÊ de volta */
 let opened='',ytEnd=0,ytSong='',watched='',warned='';
 const ytTime=c=>Date.now()+((c.secs||300)+15)*1000;
-function playYt(c){opened=c.id;watched=c.id;ytSong=c.title;ytEnd=ytTime(c);if(S.mic===who)startSing(c);ecp('launch/837?contentId='+c.yt+'&mediaType=live');}
+function playYt(c){opened=c.id;watched=c.id;ytSong=c.title;ytEnd=ytTime(c);if(S.mic===who)startSing(c);
+  setTimeout(()=>{if(fails===0&&S&&S.scr==='yt'&&S.cur&&S.cur.id===c.id)tvEcp('launch/837?contentId='+c.yt+'&mediaType=live');},6000);}
 function ecpRaw(p){return fetch('http://'+TV+':8060/'+p,{method:'POST',mode:'no-cors',...LAN}).catch(()=>{});}
-function backTv(){ytEnd=0;stopSing();ecpRaw('keypress/Home');setTimeout(()=>ecpRaw('launch/dev'),2000);setTimeout(()=>ecpRaw('launch/dev'),5000);
+const ECP_OK=/^(keypress\/Home|launch\/dev|launch\/837\?contentId=[\w-]{11}&mediaType=live)$/;
+function tvEcp(p){if(!ECP_OK.test(p))return;ecpRaw(p);try{if(WEB&&window.opener)window.opener.postMessage({hegu:'ecp',p},'*');}catch(e){}}
+/* a aba http (aberta pelo QR) faz o pedido pela pagina do microfone (https) */
+if(!WEB)addEventListener('message',e=>{if(e.origin==='https://heguapps.github.io'&&e.data&&e.data.hegu==='ecp'&&ECP_OK.test(e.data.p))ecpRaw(e.data.p);});
+function backTv(){ytEnd=0;stopSing();tvEcp('keypress/Home');setTimeout(()=>tvEcp('launch/dev'),2000);setTimeout(()=>tvEcp('launch/dev'),5000);
   toast('Pedido enviado. Se a TV não voltar em 10 s, aperte a casinha do controle e abra o HeGuKÊ.');}
 setInterval(()=>{const B=document.querySelectorAll('.ytl');if(!ytEnd){B.forEach(b=>b.textContent='');return;}const l=Math.ceil((ytEnd-Date.now())/1000);
   B.forEach(b=>b.textContent=l<40?'A TV volta para a nota em '+Math.max(0,l)+' s':'A TV volta sozinha para a nota em '+mm(l));if($('ytm'))$('ytm').hidden=l>=40;
