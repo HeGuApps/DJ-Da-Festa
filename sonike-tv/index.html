@@ -116,7 +116,9 @@ function draw(){
      h('p',{style:'margin:8px 0 0'},h('b',{textContent:'A seguir: '}),nx?nm(nx)+' com '+nx.title:'ninguém ainda'),
      h('button',{className:'pri wide',textContent:'Terminamos: voltar a TV e dar a nota',onclick:backTv}),
      h('button',{className:'wide',textContent:'Esperar mais 1 minuto',onclick:()=>{ytEnd=Math.max(ytEnd,Date.now())+60000;toast('Mais 1 minuto de YouTube');}}),
-     h('p',{className:'mut',textContent:'Deixe esta tela acesa: no fim do vídeo é ela que fecha o YouTube e traz a TV de volta para a nota.'}));return;}
+     h('p',{className:'mut',textContent:'Deixe esta tela acesa: no fim do vídeo é ela que fecha o YouTube e traz a TV de volta para a nota.'}),
+     h('p',{className:'mut',textContent:'Se a TV não voltar: aperte a casinha do controle e abra o HeGuKÊ na lista de canais. A nota aparece na hora.'}),
+     S.ecp&&S.ecp!=='permissive'?h('p',{className:'mut',textContent:'Para a volta automática pode ser preciso, no Roku: Configurações > Sistema > Configurações avançadas do sistema > Controle por aplicativos móveis > Acesso à rede > Permissivo (agora: '+S.ecp+').'}):'');return;}
   if(off){n.append(h('h2',{textContent:'HeGuKÊ fechado na TV'}),h('p',{className:'mut',textContent:'Se a música está no YouTube, é normal. Quando acabar, abra o HeGuKÊ de novo na TV para dar a nota.'}),h('button',{textContent:'Voltar ao HeGuKÊ na TV',className:'pri wide',onclick:()=>ecp('launch/dev')}));return;}
   if(!S)return;
   $('ksum').textContent=S.haskey?'Chave do YouTube: ativa na TV':'Chave do YouTube: falta (toque aqui)';
@@ -129,6 +131,7 @@ function draw(){
     h('div',{className:'row'},h('button',{textContent:S.paused?'Continuar':'Pausar',onclick:()=>cmd({c:'pause'})}),h('button',{textContent:'Próxima',onclick:()=>confirm('Parar esta música?')&&cmd({c:'skip'})})),
     h('div',{className:'row'},h('button',{textContent:'Atrasar letra',onclick:()=>cmd({c:'sync',v:-.25})}),h('button',{textContent:'Adiantar letra',onclick:()=>cmd({c:'sync',v:.25})})));
   if(S.scr==='yt'&&c)n.append(h('h2',{textContent:'Vez de '+nm(c)}),h('span',{className:'mut',textContent:c.title}),
+    S.ytgo===false?h('p',{style:'margin:8px 0 0;font-weight:700',textContent:'O vídeo abre na TV em '+S.left+' s (Voltar no controle devolve para a fila)'}):'',
     h('button',{className:'pri wide',textContent:'Abrir na TV',onclick:()=>playYt(c)}),
     h('a',{className:'btn wide',href:'https://youtu.be/'+c.yt,target:'_blank',rel:'noopener',textContent:'Abrir no celular e transmitir'}),
     h('p',{className:'mut',textContent:'Se "Abrir na TV" não funcionar, use o segundo botão e toque no ícone de transmitir do YouTube.'}),
@@ -212,7 +215,9 @@ function grade(){const F=MIC.fr;if(F.length<20)return null;const R=F.map(f=>f.rm
 let opened='',ytEnd=0,ytSong='',watched='',warned='';
 const ytTime=c=>Date.now()+((c.secs||300)+15)*1000;
 function playYt(c){opened=c.id;watched=c.id;ytSong=c.title;ytEnd=ytTime(c);if(S.mic===who)startSing(c);ecp('launch/837?contentId='+c.yt+'&mediaType=live');}
-function backTv(){ytEnd=0;stopSing();ecp('launch/dev');}
+function ecpRaw(p){return fetch('http://'+TV+':8060/'+p,{method:'POST',mode:'no-cors',...LAN}).catch(()=>{});}
+function backTv(){ytEnd=0;stopSing();ecpRaw('keypress/Home');setTimeout(()=>ecpRaw('launch/dev'),2000);setTimeout(()=>ecpRaw('launch/dev'),5000);
+  toast('Pedido enviado. Se a TV não voltar em 10 s, aperte a casinha do controle e abra o HeGuKÊ.');}
 setInterval(()=>{const B=document.querySelectorAll('.ytl');if(!ytEnd){B.forEach(b=>b.textContent='');return;}const l=Math.ceil((ytEnd-Date.now())/1000);
   B.forEach(b=>b.textContent=l<40?'A TV volta para a nota em '+Math.max(0,l)+' s':'A TV volta sozinha para a nota em '+mm(l));if($('ytm'))$('ytm').hidden=l>=40;
   const nx=S&&S.q[0];if(l<=40&&nx&&nx.by===who&&warned!==nx.id){warned=nx.id;toast('Prepare-se: você é o próximo!');if(navigator.vibrate)navigator.vibrate([300,150,300]);}
@@ -223,7 +228,7 @@ function drawSing(){const B=$('sing');B.textContent='';B.hidden=!MIC.song;if(!MI
   if(MIC.song.yt)B.append(h('button',{className:'pri wide',textContent:'Terminei, ver a nota',onclick:backTv}),h('p',{className:'mut ytl'}),h('button',{id:'ytm',hidden:true,textContent:'Esperar mais 1 minuto',onclick:()=>{ytEnd=Math.max(ytEnd,Date.now())+60000;}}));}
 /* liga e desliga sozinho conforme a TV */
 function micTick(){if(!S)return;const c=S.cur,up=fails===0;
-  if(up&&S.scr==='yt'&&c&&opened!==c.id&&(S.mic||c.by)===who)playYt(c);
+  if(up&&S.scr==='yt'&&c&&S.ytgo!==false&&opened!==c.id&&(S.mic||c.by)===who)playYt(c);
   if(up&&ytEnd&&S.scr!=='yt')ytEnd=0;
   /* a TV sumiu porque abriu o YouTube: este celular tambem vigia o fim do video */
   if(!up&&fails>=3&&S.scr==='yt'&&c&&watched!==c.id){watched=c.id;if(!ytEnd)ytEnd=ytTime(c)-10000;}
