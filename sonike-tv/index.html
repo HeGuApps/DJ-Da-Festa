@@ -1,36 +1,36 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SoniKÊ</title><link rel="icon" href="data:,">
+<title>HeGuKÊ — Karaokê na TV</title><link rel="icon" href="data:,">
 <style>
-:root{--bg:#070b24;--card:#121a47;--line:#2b3a86;--txt:#fff;--mut:#c9d4ff;--gold:#ffc21a;--blue:#4696ff}
+:root{--bg:#06162a;--card:#0f2a48;--line:#234766;--txt:#e9f6ff;--mut:#a9c6de;--gold:#5cc8ff;--blue:#5cc8ff;--red:#ff2740}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,sans-serif;padding-bottom:32px}
 [hidden]{display:none!important}
 header{padding:16px 16px 8px;display:flex;align-items:center;gap:12px;max-width:560px;margin:auto}
-h1{font-size:28px;font-weight:900;font-style:italic;margin:0;color:var(--blue)}h1 b{color:var(--gold)}
+h1{font-size:28px;font-weight:900;margin:0;color:#fff;white-space:nowrap}h1 b{color:#e8424a}
 .hit{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.hit img{width:96px;height:54px;object-fit:cover;border-radius:6px;background:var(--card)}.hit span{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
-.mine{background:var(--gold);color:#1b1400;border-radius:14px;padding:14px;margin-top:8px;font-weight:700}
-.meter{height:14px;background:#0c1233;border-radius:7px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:var(--gold)}
+.mine{background:var(--gold);color:#06162a;border-radius:14px;padding:14px;margin-top:8px;font-weight:700}
+.meter{height:14px;background:#0a2038;border-radius:7px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:var(--gold)}
 header input{flex:1;min-width:0}
 main{padding:0 16px;max-width:560px;margin:auto}
 h2{font-size:18px;margin:0 0 8px;overflow-wrap:anywhere}
-input,textarea{width:100%;background:#0c1233;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+input,textarea{width:100%;background:#0a2038;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
 input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 label{display:block;margin:12px 0 4px;color:var(--mut);font-size:14px}
-button,.btn{font:inherit;font-weight:700;color:var(--txt);background:#24337e;border:0;border-radius:10px;padding:12px 14px;min-height:46px;text-decoration:none;text-align:center}
-button:disabled{opacity:.45}.pri{background:var(--gold);color:#1b1400}.wide{display:block;width:100%;margin-top:12px}
+button,.btn{font:inherit;font-weight:700;color:var(--txt);background:#1a3d63;border:0;border-radius:10px;padding:12px 14px;min-height:46px;text-decoration:none;text-align:center}
+button:disabled{opacity:.45}.pri{background:var(--gold);color:#06162a}.wide{display:block;width:100%;margin-top:12px}
 nav{display:grid;grid-template-columns:repeat(4,auto);gap:4px;margin:12px 0 16px}nav button{background:none;padding:12px 4px;border-bottom:3px solid transparent;border-radius:0;color:var(--mut)}nav button.on{color:var(--txt);border-color:var(--gold)}
 .now{background:var(--card);border-radius:14px;padding:14px;margin-top:8px}
 .row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}.mut{color:var(--mut);font-size:14px}
 .item{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}.item>div{flex:1;min-width:0;overflow-wrap:anywhere}.item button{padding:8px 12px;font-size:14px}
 .src{display:grid;gap:10px}.src button{text-align:left;padding:16px;background:var(--card)}.src small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
-.pick{display:block;width:100%;text-align:left;background:#0c1233;border:1px solid var(--line);margin-top:6px;font-weight:400}.pick.on{border-color:var(--gold);outline:1px solid var(--gold)}
-.votes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.votes button{font-size:20px}.votes .on{background:var(--gold);color:#1b1400}
+.pick{display:block;width:100%;text-align:left;background:#0a2038;border:1px solid var(--line);margin-top:6px;font-weight:400}.pick.on{border-color:var(--gold);outline:1px solid var(--gold)}
+.votes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.votes button{font-size:20px}.votes .on{background:var(--gold);color:#06162a}
 .chk{display:flex;gap:10px;align-items:center;color:var(--txt);font-size:16px;margin-top:16px}.chk input{width:22px;height:22px}
 .tom{display:flex;align-items:center;gap:12px}.tom b{min-width:90px;text-align:center}.tom button{width:56px;font-size:20px}
 progress{width:100%;height:12px;accent-color:var(--gold)}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:528px;margin:auto;background:#fff;color:#111;border-radius:10px;padding:12px;text-align:center;font-weight:600}
 </style></head><body>
-<header><h1>Soni<b>KÊ</b></h1><input id="me" placeholder="Seu nome" maxlength="24" aria-label="Seu nome"></header>
+<header><h1>HeGu<b>KÊ</b></h1><input id="me" placeholder="Seu nome" maxlength="24" aria-label="Seu nome"></header>
 <main>
 <section class="now" id="now"><span class="mut">Conectando com a TV...</span></section>
 <div class="mine" id="mine" role="status" hidden></div>
@@ -41,6 +41,17 @@ progress{width:100%;height:12px;accent-color:var(--gold)}
   <form id="yf"><label for="yq" style="margin-top:0">Buscar karaokê no YouTube</label>
   <div class="row" style="margin-top:0"><input id="yq" maxlength="70" placeholder="Música ou artista" style="flex:3" enterkeyhint="search"><button class="pri">Buscar</button></div></form>
   <div id="yres"></div>
+  <details id="kbox" class="now" style="margin-top:16px"><summary id="ksum" style="font-weight:700;cursor:pointer">Chave do YouTube</summary>
+   <p class="mut">Com a sua chave, a busca de karaokê funciona aqui (cerca de 100 buscas grátis por dia). Sem chave, cole o link do vídeo do YouTube no campo de busca. A chave fica guardada na TV, não neste celular.</p>
+   <input id="kin" type="password" autocomplete="off" placeholder="Cole a chave aqui (AIza…)" aria-label="Chave do YouTube">
+   <div class="row"><button class="pri" id="ksave">Salvar na TV</button><button id="kdel">Apagar</button></div>
+   <details><summary class="mut" style="margin:12px 0 6px">Como conseguir a chave (5 min, grátis)</summary><ol class="mut">
+    <li>Entre em console.cloud.google.com com sua conta Google e crie um projeto.</li>
+    <li>Menu "APIs e serviços" → "Biblioteca" → procure "YouTube Data API v3" → Ativar.</li>
+    <li>"Credenciais" → "Criar credenciais" → "Chave de API". Copie e cole aqui.</li>
+    <li>(Recomendado) Em "Restrições da API", deixe a chave só para a YouTube Data API v3.</li></ol>
+    <div class="row"><a class="btn" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">1. Ativar a API</a><a class="btn" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">2. Criar a chave</a></div></details>
+  </details>
   <div class="src" style="margin-top:16px"><button id="goFile">Música do meu celular<small>Arquivo MP3 ou M4A. Letra na TV, tira a voz e muda o tom.</small></button></div>
  </div>
  <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden>
@@ -68,15 +79,16 @@ const $=i=>document.getElementById(i);
 const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const rid=()=>Math.random().toString(36).slice(2,10).padEnd(8,'0');
 /* A mesma pagina roda na TV (http) e no GitHub (https). So a https pode usar o microfone. */
-const SITE='https://renatoecivil-gif.github.io/dj-da-festa/sonike-tv/';
+const SITE='https://heguapps.github.io/DJ-Da-Festa/sonike-tv/';
 const Q=new URLSearchParams(location.search),WEB=location.protocol==='https:';
 const TV=(WEB?(Q.get('tv')||st.get('tv')||''):location.hostname).replace(/[^0-9.a-z-]/gi,'');
-const API=WEB?'http://'+TV+':8899':'',LAN=WEB?{targetAddressSpace:'local'}:{};
-if(WEB&&TV)st.set('tv',TV);
+const PORT=((WEB?Q.get('p')||st.get('p'):location.port)||'8899').replace(/\D/g,'');
+const API=WEB?'http://'+TV+':'+PORT:'',LAN=WEB?{targetAddressSpace:'local'}:{};
+if(WEB&&TV){st.set('tv',TV);st.set('p',PORT);}
 for(const k of ['who','me'])if(WEB&&Q.get(k))st.set(k,Q.get(k));
 let who=st.get('who');if(!who){who=rid();st.set('who',who);}
 $('me').value=st.get('me')||'';$('me').oninput=()=>st.set('me',$('me').value);
-let told='',S=null,fails=0,myVote=null,voteKey='',busy=false,last='';
+let lna='',told='',S=null,fails=0,myVote=null,voteKey='',busy=false,last='';
 function h(t,p,...c){const e=document.createElement(t);Object.assign(e,p||{});c.forEach(x=>x!=null&&e.append(x));return e;}
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500);}
 async function post(u,body){const r=await fetch(API+u,{method:'POST',body,...LAN});if(!r.ok)throw new Error(r.status);return r;}
@@ -85,16 +97,29 @@ const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const nm=s=>s.singer||'Alguém corajoso';
 
 /* ---------- estado da TV ---------- */
-async function poll1(){try{const c=new AbortController(),k=setTimeout(()=>c.abort(),WEB&&!S?60000:5000);const r=await fetch(API+'/state',{signal:c.signal,...LAN});const j=await r.json();clearTimeout(k);if(j&&j.scr){S=j;fails=0;}}catch(e){fails++;}try{micTick();}catch(e){console.error(e);}draw();}
+async function perm(){if(!WEB)return;for(const name of ['local-network','local-network-access'])try{lna=(await navigator.permissions.query({name})).state;return;}catch(e){}}
+async function poll1(){if(fails>1)await perm();try{const c=new AbortController(),k=setTimeout(()=>c.abort(),WEB&&!S?60000:5000);const r=await fetch(API+'/state',{signal:c.signal,...LAN});const j=await r.json();clearTimeout(k);if(j&&j.scr){S=j;fails=0;}}catch(e){fails++;}try{micTick();}catch(e){console.error(e);}draw();}
 function draw(){
-  const off=fails>2,sig=JSON.stringify([off,MIC.on,S&&{...S,at:0}]);
+  const off=fails>2,sig=JSON.stringify([off,lna,MIC.on,S&&{...S,at:0}]);
   if(S&&!off&&$('clk'))$('clk').textContent=mm(S.at)+(S.len?' / '+mm(S.len):'');
   if(sig===last)return;last=sig;
   const n=$('now');n.textContent='';
   $('mine').hidden=true;
-  if(off&&!S){n.append(h('h2',{textContent:'Não achei a TV'}),h('p',{className:'mut',textContent:WEB?('targetAddressSpace' in Request.prototype?'Se o Chrome pedir acesso à rede local, toque em Permitir. Confira também se o SoniKÊ está aberto na TV.':'Este navegador não deixa usar o microfone com a TV. Use o Chrome atualizado no Android.'):'Confira se o SoniKÊ está aberto na TV e se o celular está no mesmo Wi-Fi.'}),h('button',{className:'pri wide',textContent:'Tentar de novo',onclick:()=>location.reload()}),WEB?h('a',{className:'btn wide',href:'http://'+TV+':8899/',textContent:'Continuar sem microfone'}):null);return;}
-  if(off){n.append(h('h2',{textContent:'SoniKÊ fechado na TV'}),h('p',{className:'mut',textContent:'Se a música está no YouTube, é normal. Quando acabar, abra o SoniKÊ de novo na TV para dar a nota.'}),h('button',{textContent:'Voltar ao SoniKÊ na TV',className:'pri wide',onclick:()=>ecp('launch/dev')}));return;}
+  if(off&&!S){const no=lna==='denied',old=WEB&&!('targetAddressSpace' in Request.prototype),noip=WEB&&!TV;
+    n.append(...[h('h2',{textContent:noip?'Comece pelo QR code da TV':no?'O Chrome bloqueou a TV':old?'Navegador sem suporte':'O HeGuKÊ não está aberto na TV'}),
+     h('p',{className:'mut',textContent:noip?'Abra o HeGuKÊ na TV e aponte a câmera para o código.':no?'Toque no ícone à esquerda do endereço, depois em Permissões, e permita a rede local (ou dispositivos próximos). Depois volte aqui.':old?'Use o Chrome atualizado no Android para ligar o microfone.':'Se aparecer um pedido de rede local, toque em Permitir. Abra o HeGuKÊ na TV: esta página conecta sozinha.'}),
+     noip||old||no?null:h('button',{className:'pri wide',textContent:'Abrir o HeGuKÊ na TV',onclick:()=>ecp('launch/dev')}),
+     h('button',{className:'wide',textContent:'Tentar de novo',onclick:()=>location.reload()}),
+     WEB&&TV&&(no||old)?h('a',{className:'btn wide',href:'http://'+TV+':'+PORT+'/',textContent:'Continuar sem microfone'}):null].filter(Boolean));return;}
+  if(off&&S.scr==='yt'&&S.cur){const c=S.cur,nx=S.q[0];
+    n.append(h('h2',{textContent:'No YouTube: '+c.title}),h('span',{className:'mut',textContent:'Vez de '+nm(c)}),h('p',{className:'ytl',style:'margin:10px 0 0;font-weight:700'}),
+     h('p',{style:'margin:8px 0 0'},h('b',{textContent:'A seguir: '}),nx?nm(nx)+' com '+nx.title:'ninguém ainda'),
+     h('button',{className:'pri wide',textContent:'Terminamos: voltar a TV e dar a nota',onclick:backTv}),
+     h('button',{className:'wide',textContent:'Esperar mais 1 minuto',onclick:()=>{ytEnd=Math.max(ytEnd,Date.now())+60000;toast('Mais 1 minuto de YouTube');}}),
+     h('p',{className:'mut',textContent:'Deixe esta tela acesa: no fim do vídeo é ela que fecha o YouTube e traz a TV de volta para a nota.'}));return;}
+  if(off){n.append(h('h2',{textContent:'HeGuKÊ fechado na TV'}),h('p',{className:'mut',textContent:'Se a música está no YouTube, é normal. Quando acabar, abra o HeGuKÊ de novo na TV para dar a nota.'}),h('button',{textContent:'Voltar ao HeGuKÊ na TV',className:'pri wide',onclick:()=>ecp('launch/dev')}));return;}
   if(!S)return;
+  $('ksum').textContent=S.haskey?'Chave do YouTube: ativa na TV':'Chave do YouTube: falta (toque aqui)';
   const c=S.cur,nx=S.q[0];
   if(nx&&nx.by===who){$('mine').hidden=false;$('mine').textContent='Você é o próximo! '+nx.title;if(told!==nx.id){told=nx.id;if(navigator.vibrate)navigator.vibrate([200,100,200]);}}
   if(S.scr==='home'){n.append(h('h2',{textContent:S.q.length?'Tudo pronto':'Palco livre'}),h('span',{className:'mut',textContent:nx?'Primeiro: '+nm(nx)+' com '+nx.title:'Escolha a primeira música.'}));
@@ -109,7 +134,7 @@ function draw(){
     h('p',{className:'mut',textContent:'Se "Abrir na TV" não funcionar, use o segundo botão e toque no ícone de transmitir do YouTube.'}),
     h('button',{className:'wide',textContent:'Já cantamos, dar a nota',onclick:()=>cmd({c:'skip'})}));
   const self=S.scr==='vote'&&c&&S.cfg.mode!=='one'&&c.by===who;
-  if(self)n.append(h('h2',{textContent:'A galera está votando'}),h('span',{className:'mut',textContent:(S.miclast>=0?'Microfone: '+S.miclast+'  ·  ':'')+S.votes+(S.votes===1?' voto':' votos')}));
+  if(self)n.append(h('h2',{textContent:'A galera está votando'}),h('span',{className:'mut',textContent:(S.miclast>=0?'Microfone: '+S.miclast+'  ·  ':'')+S.votes+(S.votes===1?' voto':' votos')}),h('p',{className:'mut',textContent:'Os outros celulares votam de 0 a 10. Se só tem você, dê a nota com as setas do controle da TV e aperte OK.'}));
   if(S.scr==='vote'&&c&&!self){if(voteKey!==c.id){voteKey=c.id;myVote=null;}
     const g=h('div',{className:'votes'});for(let i=0;i<=10;i++)g.append(h('button',{textContent:i,className:i===myVote?'on':'',onclick:()=>{myVote=i;last='';cmd({c:'vote',who,v:i});draw();}}));
     n.append(h('h2',{textContent:'Que nota '+nm(c)+' merece?'}),h('span',{className:'mut',textContent:S.left+' s  ·  '+S.votes+(S.votes===1?' voto':' votos')}),g);}
@@ -133,12 +158,16 @@ $('back1').onclick=()=>{if(!busy)show('src');};
 const dec=t=>new DOMParser().parseFromString(t,'text/html').documentElement.textContent;
 $('yf').onsubmit=async ev=>{ev.preventDefault();const q=$('yq').value.trim(),B=$('yres');if(!q)return toast('Digite a música');$('yq').blur();
   const id=ytId(q);if(id&&/youtu/.test(q)){addYt(id,'Vídeo do YouTube');return;}
+  if(S&&!S.haskey){B.textContent='A TV ainda não tem chave do YouTube. Cole o link do vídeo no campo de busca, ou ponha a chave logo abaixo.';$('kbox').open=true;return;}
   B.textContent='Procurando...';
   try{const r=await fetch(API+'/ys?q='+encodeURIComponent(/karaok/i.test(q)?q:q+' karaoke'),LAN);const j=await r.json().catch(()=>({}));
     if(!j.items){const m=j.error&&j.error.message||('código '+r.status);throw new Error(/quota/i.test(m)?'O limite de buscas de hoje acabou. Cole o link do vídeo no campo de busca.':'A busca falhou: '+dec(m));}
     B.textContent='';if(!j.items.length)B.textContent='Nada encontrado.';
     j.items.forEach(v=>{const t=dec(v.snippet.title),im=(v.snippet.thumbnails||{}).medium;B.append(h('div',{className:'hit'},h('img',{src:im?im.url:'',alt:'',loading:'lazy'}),h('span',{textContent:t}),h('button',{className:'pri',textContent:'Cantar',onclick:()=>addYt(v.id.videoId,t)})));});
   }catch(e){B.textContent=e.message;}};
+async function setKey(k){try{await post('/key',k);toast(k?'Chave salva na TV':'Chave apagada da TV');$('kin').value='';setTimeout(poll1,250);}catch(e){toast(String(e.message)==='400'?'Essa chave não parece certa. Confira e cole de novo.':'A TV não respondeu. Tente de novo.');}}
+$('ksave').onclick=()=>{const k=$('kin').value.trim();if(!k)return toast('Cole a chave primeiro');setKey(k);};
+$('kdel').onclick=()=>confirm('Apagar a chave do YouTube da TV?')&&setKey('');
 function ytId(u){const m=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m&&m[1];}
 const iso=d=>{const m=/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d||'')||[];return (+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0);};
 async function addYt(id,t){if(!$('me').value.trim()){toast('Digite seu nome primeiro');$('me').focus();return;}
@@ -148,7 +177,7 @@ async function addYt(id,t){if(!$('me').value.trim()){toast('Digite seu nome prim
 /* ---------- microfone e nota ---------- */
 const MIC={on:false,ctx:null,stream:null,song:null,fr:[],t0:0,iv:0,lastLive:0,done:null,lock:null};
 const ANDROID=!/iPhone|iPad|iPod/.test(navigator.userAgent);
-function goSite(){location.href=SITE+'?tv='+TV+'&who='+who+'&me='+encodeURIComponent($('me').value.trim());}
+function goSite(){const y=S&&S.scr==='yt'?'#'+encodeURIComponent(JSON.stringify({...S,q:S.q.slice(0,3),rank:[]})):'';location.href=SITE+'?tv='+TV+'&p='+PORT+'&who='+who+'&me='+encodeURIComponent($('me').value.trim())+y;}
 async function openMic(){MIC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
 async function micOn(){if(!WEB)return goSite();
   try{MIC.ctx=MIC.ctx||new (window.AudioContext||window.webkitAudioContext)();await MIC.ctx.resume();await openMic();closeMic();MIC.on=true;st.set('mic','1');toast('Microfone pronto');}
@@ -179,21 +208,27 @@ function grade(){const F=MIC.fr;if(F.length<20)return null;const R=F.map(f=>f.rm
   const k=Math.min(.9999,Math.hypot(x,y)/w),dev=Math.sqrt(-Math.log(Math.max(k,1e-4))/(2*Math.PI*Math.PI)),cl=v=>Math.max(0,Math.min(1,v));
   const a=cl(1-(dev-.08)/.26),p=cl(voiced/F.length/.35),f=cl(held/voiced/.8);
   return{v:Math.round(100*(.25+.75*(.5*a+.3*p+.2*f))),a:Math.round(a*100),p:Math.round(p*100),f:Math.round(f*100)};}
-/* abre o video na TV; quando o tempo dele acaba, traz o SoniKE de volta */
-let opened='',ytEnd=0,ytSong='';
-function playYt(c){opened=c.id;ytSong=c.title;ytEnd=c.secs?Date.now()+(c.secs+20)*1000:0;if(S.mic===who)startSing(c);ecp('launch/837?contentId='+c.yt+'&mediaType=live');}
+/* abre o video na TV; quando o tempo dele acaba, traz o HeGuKÊ de volta */
+let opened='',ytEnd=0,ytSong='',watched='',warned='';
+const ytTime=c=>Date.now()+((c.secs||300)+15)*1000;
+function playYt(c){opened=c.id;watched=c.id;ytSong=c.title;ytEnd=ytTime(c);if(S.mic===who)startSing(c);ecp('launch/837?contentId='+c.yt+'&mediaType=live');}
 function backTv(){ytEnd=0;stopSing();ecp('launch/dev');}
-setInterval(()=>{const b=$('ytl');if(!ytEnd){if(b)b.textContent='';return;}const l=Math.ceil((ytEnd-Date.now())/1000);if(b)b.textContent=l<40?'A TV volta para a nota em '+Math.max(0,l)+' s':'';if($('ytm'))$('ytm').hidden=l>=40;if(l<=0)backTv();},1000);
+setInterval(()=>{const B=document.querySelectorAll('.ytl');if(!ytEnd){B.forEach(b=>b.textContent='');return;}const l=Math.ceil((ytEnd-Date.now())/1000);
+  B.forEach(b=>b.textContent=l<40?'A TV volta para a nota em '+Math.max(0,l)+' s':'A TV volta sozinha para a nota em '+mm(l));if($('ytm'))$('ytm').hidden=l>=40;
+  const nx=S&&S.q[0];if(l<=40&&nx&&nx.by===who&&warned!==nx.id){warned=nx.id;toast('Prepare-se: você é o próximo!');if(navigator.vibrate)navigator.vibrate([300,150,300]);}
+  if(l<=0)backTv();},1000);
 function stopSing(){if(!MIC.song)return;clearInterval(MIC.iv);const g=grade();MIC.done={id:MIC.song.id,g};MIC.song=null;try{MIC.src.disconnect();}catch(e){}closeMic();if(MIC.lock){MIC.lock.release().catch(()=>{});MIC.lock=null;}if(!g)toast('Não ouvi voz suficiente para dar nota');drawSing();}
 function drawSing(){const B=$('sing');B.textContent='';B.hidden=!MIC.song;if(!MIC.song)return;
   B.append(h('h2',{textContent:'Cante aqui: '+MIC.song.title}),h('span',{className:'mut',id:'lv',textContent:'Segure o celular perto da boca'}),h('div',{className:'meter'},h('i',{id:'lvl'})));
-  if(MIC.song.yt)B.append(h('button',{className:'pri wide',textContent:'Terminei, ver a nota',onclick:backTv}),h('p',{className:'mut',id:'ytl'}),h('button',{id:'ytm',hidden:true,textContent:'Esperar mais 1 minuto',onclick:()=>{ytEnd+=60000;}}));}
+  if(MIC.song.yt)B.append(h('button',{className:'pri wide',textContent:'Terminei, ver a nota',onclick:backTv}),h('p',{className:'mut ytl'}),h('button',{id:'ytm',hidden:true,textContent:'Esperar mais 1 minuto',onclick:()=>{ytEnd=Math.max(ytEnd,Date.now())+60000;}}));}
 /* liga e desliga sozinho conforme a TV */
 function micTick(){if(!S)return;const c=S.cur,up=fails===0;
   if(up&&S.scr==='yt'&&c&&opened!==c.id&&(S.mic||c.by)===who)playYt(c);
   if(up&&ytEnd&&S.scr!=='yt')ytEnd=0;
+  /* a TV sumiu porque abriu o YouTube: este celular tambem vigia o fim do video */
+  if(!up&&fails>=3&&S.scr==='yt'&&c&&watched!==c.id){watched=c.id;if(!ytEnd)ytEnd=ytTime(c)-10000;}
   if(MIC.song&&up&&(!c||c.id!==MIC.song.id||(S.scr!=='stage'&&S.scr!=='yt')))stopSing();
-  if(MIC.on&&!MIC.song&&c&&S.mic===who&&(!MIC.done||MIC.done.id!==c.id)&&((up&&S.scr==='stage')||(fails===3&&S.scr==='yt')))startSing(c);
+  if(MIC.on&&!MIC.song&&c&&S.mic===who&&(!MIC.done||MIC.done.id!==c.id)&&((up&&S.scr==='stage')||(fails>=3&&S.scr==='yt')))startSing(c);
   if(MIC.done&&MIC.done.g&&up&&S.scr==='vote'&&c&&c.id===MIC.done.id&&S.miclast<0)post('/cmd',JSON.stringify({c:'mic',id:c.id,v:MIC.done.g.v})).catch(()=>{});}
 function drawMic(){const B=$('micp');B.textContent='';if(!S)return;const one=S.cfg.mode==='one';
   B.append(h('h2',{textContent:'Este celular'}));
@@ -266,6 +301,8 @@ $('send').onclick=async()=>{const t=$('ti').value.trim();if(!t)return toast('Dig
   }catch(e){toast(e.message||'Não deu certo. Tente de novo.');}
   busy=false;$('send').disabled=false;$('prog').hidden=true;};
 drawSing();
+/* veio da TV com o YouTube ja tocando: segue com a musica da vez */
+if(WEB&&location.hash.length>2){try{const j=JSON.parse(decodeURIComponent(location.hash.slice(1)));if(j.scr==='yt'&&j.cur&&j.cfg){S=j;opened=j.cur.id;}}catch(e){}history.replaceState(null,'',location.pathname+location.search);}
 (async function loop(){await poll1();setTimeout(loop,S&&(/vote|line|call|yt/.test(S.scr)||MIC.song)?1000:2500);})();
 if(!WEB&&ANDROID)$('now').after(h('button',{className:'wide',textContent:'Ligar o microfone deste celular',onclick:micOn}));
 if(WEB&&ANDROID){const b=h('button',{className:'pri wide',id:'mb',textContent:'Ligar o microfone deste celular',onclick:async()=>{await micOn();b.hidden=MIC.on;}});$('now').after(b);}
